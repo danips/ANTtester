@@ -52,4 +52,29 @@
 	<string name="usb_scan_failed" tools:ignore="MissingTranslation">Couldn’t list attached USB devices</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">Yes</string>
+	<string name="radio_service_name" tools:ignore="MissingTranslation">ANT Radio Service</string>
+	<string name="usb_service_name" tools:ignore="MissingTranslation">ANT USB Service</string>
+	<string name="plugins_name" tools:ignore="MissingTranslation">ANT+ Plugins</string>
+	<string name="install_package" tools:ignore="MissingTranslation">Install %1$s</string>
+	<string name="update_package" tools:ignore="MissingTranslation">Update %1$s</string>
+	<string name="enable_package" tools:ignore="MissingTranslation">Enable %1$s in settings</string>
+	<string name="open_package_settings" tools:ignore="MissingTranslation">Open settings for %1$s</string>
+	<string name="retry_diagnosis" tools:ignore="MissingTranslation">Retry ANT check</string>
+	<string name="retry_package_check" tools:ignore="MissingTranslation">Check %1$s again</string>
+	<string name="install_ant_radio_service" tools:ignore="MissingTranslation">Install ANT Radio Service to check ANT support</string>
+	<string name="enable_ant_radio_service" tools:ignore="MissingTranslation">ANT Radio Service is disabled</string>
+	<string name="install_ant_usb_service" tools:ignore="MissingTranslation">This adapter needs ANT USB Service</string>
+	<string name="enable_ant_usb_service" tools:ignore="MissingTranslation">ANT USB Service is disabled</string>
+	<string name="radio_package_unknown" tools:ignore="MissingTranslation">Couldn’t check whether ANT Radio Service is available</string>
+	<string name="usb_package_unknown" tools:ignore="MissingTranslation">Couldn’t check whether ANT USB Service is available</string>
+	<string name="package_check_unknown" tools:ignore="MissingTranslation">Couldn’t check</string>
+	<string name="package_update_required" tools:ignore="MissingTranslation">%1$s · Update needed</string>
+	<string name="radio_service_query_failed" tools:ignore="MissingTranslation">Couldn’t query ANT Radio Service</string>
+	<string name="radio_service_timeout" tools:ignore="MissingTranslation">ANT Radio Service didn’t respond in time</string>
+	<string name="radio_service_permission_required" tools:ignore="MissingTranslation">ANT Radio Service needs ANT hardware permission</string>
+	<string name="review_ant_radio_service_permission" tools:ignore="MissingTranslation">Review ANT Radio Service permission</string>
+	<string name="radio_service_access_denied" tools:ignore="MissingTranslation">Access to ANT Radio Service was denied</string>
+	<string name="ant_tester_permission_required" tools:ignore="MissingTranslation">ANT Tester needs ANT hardware permission</string>
+	<string name="allow_ant_tester_access" tools:ignore="MissingTranslation">Allow ANT hardware access for ANT Tester</string>
+	<string name="package_listing_unavailable" tools:ignore="MissingTranslation">Couldn’t open a listing for %1$s. Search for package %2$s.</string>
 </resources>

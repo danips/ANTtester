@@ -19,62 +19,76 @@
             style="@style/Widget.AntTester.HeroCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_launcher" />
+            android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp"
-                android:layout_marginStart="12dp"
-                android:layout_marginRight="8dp"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
-                    style="@style/TextAppearance.AntTester.HeroOverline"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/app_name" />
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_launcher" />
 
-                <TextView
-                    style="@style/TextAppearance.AntTester.HeroTitle"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/ant_status" />
+                    android:layout_marginLeft="12dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginRight="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/readiness_tv"
-                    style="@style/TextAppearance.AntTester.HeroOverline"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/checking" />
+                    <TextView
+                        style="@style/TextAppearance.AntTester.HeroOverline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_name" />
+
+                    <TextView
+                        style="@style/TextAppearance.AntTester.HeroTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/ant_status" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/ant_capable_iv"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="@null"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_nok_red_36dp" />
+
+                <ImageButton
+                    android:id="@+id/refresh_button"
+                    style="@style/Widget.AntTester.HeroActionIcon"
+                    android:layout_marginLeft="4dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@string/menu_test"
+                    android:src="@drawable/ic_update_white_24dp" />
             </LinearLayout>
 
-            <ImageView
-                android:id="@+id/ant_capable_iv"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:contentDescription="@null"
-                android:padding="4dp"
-                android:src="@drawable/ic_nok_red_36dp" />
+            <TextView
+                android:id="@+id/readiness_tv"
+                style="@style/TextAppearance.AntTester.HeroOverline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/checking" />
 
-            <ImageButton
-                android:id="@+id/refresh_button"
-                style="@style/Widget.AntTester.HeroActionIcon"
-                android:layout_marginLeft="4dp"
-                android:layout_marginStart="4dp"
-                android:contentDescription="@string/menu_test"
-                android:src="@drawable/ic_update_white_24dp" />
+            <Button
+                android:id="@+id/readiness_action"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -103,11 +117,10 @@
                     android:layout_height="wrap_content"
                     android:text="@string/no" />
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/builtin_ant_detected_iv"
-                    style="@style/Widget.AntTester.ActionIcon"
-                    android:contentDescription="@string/no_service"
-                    android:onClick="statusIconClick"
+                    style="@style/Widget.AntTester.DiagnosticActionIcon"
+                    android:contentDescription="@string/firmware_unreadable"
                     android:src="@drawable/ic_error_red_24dp"
                     android:visibility="invisible" />
 
@@ -209,9 +222,9 @@
                     android:layout_height="wrap_content"
                     android:text="@string/no" />
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/addon_adapter_support_iv"
-                    style="@style/Widget.AntTester.ActionIcon"
+                    style="@style/Widget.AntTester.DiagnosticActionIcon"
                     android:contentDescription="@string/ant_usb_service"
                     android:src="@drawable/ic_file_download_black_24dp" />
 
@@ -255,17 +268,16 @@
                     android:layout_height="wrap_content"
                     android:text="@string/no" />
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/builtin_firmware_iv"
-                    style="@style/Widget.AntTester.ActionIcon"
+                    style="@style/Widget.AntTester.DiagnosticActionIcon"
                     android:contentDescription="@string/ant_radio_service"
                     android:src="@drawable/ic_file_download_black_24dp" />
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/ant_radio_service_lock_iv"
-                    style="@style/Widget.AntTester.ActionIcon"
+                    style="@style/Widget.AntTester.DiagnosticActionIcon"
                     android:contentDescription="@string/use_ant_hardware_permission"
-                    android:onClick="statusIconClick"
                     android:src="@drawable/ic_lock_red_24dp"
                     android:visibility="invisible" />
             </LinearLayout>
@@ -320,17 +332,16 @@
                     android:layout_height="wrap_content"
                     android:text="@string/not_found" />
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/ant_radio_service_iv"
-                    style="@style/Widget.AntTester.ActionIcon"
+                    style="@style/Widget.AntTester.DiagnosticActionIcon"
                     android:contentDescription="@string/ant_radio_service"
                     android:src="@drawable/ic_file_download_black_24dp" />
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/ant_radio_service_lock2_iv"
-                    style="@style/Widget.AntTester.ActionIcon"
+                    style="@style/Widget.AntTester.DiagnosticActionIcon"
                     android:contentDescription="@string/use_ant_hardware_permission"
-                    android:onClick="statusIconClick"
                     android:src="@drawable/ic_lock_red_24dp"
                     android:visibility="invisible" />
             </LinearLayout>
@@ -359,9 +370,9 @@
                     android:layout_height="wrap_content"
                     android:text="@string/not_found" />
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/ant_usb_service_iv"
-                    style="@style/Widget.AntTester.ActionIcon"
+                    style="@style/Widget.AntTester.DiagnosticActionIcon"
                     android:contentDescription="@string/ant_usb_service"
                     android:src="@drawable/ic_file_download_black_24dp" />
 
@@ -389,9 +400,9 @@
                     android:layout_height="wrap_content"
                     android:text="@string/not_found" />
 
-                <ImageView
+                <ImageButton
                     android:id="@+id/ant_plugins_iv"
-                    style="@style/Widget.AntTester.ActionIcon"
+                    style="@style/Widget.AntTester.DiagnosticActionIcon"
                     android:contentDescription="@string/ant_plugins"
                     android:src="@drawable/ic_file_download_black_24dp" />
 

@@ -9,7 +9,6 @@ import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Insets;
@@ -25,6 +24,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -44,12 +44,11 @@ import java.util.concurrent.Future;
 /** Lifecycle and view boundary for the ANT diagnostic screen. */
 public class MainActivity extends Activity {
     private static final String TAG = "ANTtester";
-    private static final String YES_TAG = "Y";
-    private static final String NO_TAG = "N";
     private static final int ANT_HAL_PERMISSION_REQUEST = 1;
 
     private ImageView antCapableIv;
     private TextView readinessTv;
+    private Button readinessAction;
     private TextView builtinAntDetectedTv;
     private TextView usbHostSupportTv;
     private TextView addonAdapterSupportTv;
@@ -143,6 +142,7 @@ public class MainActivity extends Activity {
         actionIconColor = getResources().getColor(R.color.action_icon);
         antCapableIv = findViewById(R.id.ant_capable_iv);
         readinessTv = findViewById(R.id.readiness_tv);
+        readinessAction = findViewById(R.id.readiness_action);
         builtinAntDetectedTv = findViewById(R.id.builtin_ant_detected_tv);
         usbHostSupportTv = findViewById(R.id.usb_host_support_tv);
         addonAdapterSupportTv = findViewById(R.id.addon_adapter_support_tv);
@@ -175,32 +175,11 @@ public class MainActivity extends Activity {
         usbScanStatusTv = findViewById(R.id.usb_scan_status_tv);
 
         builtinAntDetectedIv.setColorFilter(statusErrorColor, PorterDuff.Mode.SRC_IN);
-        antRadioServiceLockIv.setColorFilter(statusErrorColor, PorterDuff.Mode.SRC_IN);
-        antRadioServiceLock2Iv.setColorFilter(statusErrorColor, PorterDuff.Mode.SRC_IN);
+        builtinAntDetectedIv.setOnClickListener(view ->
+                Toast.makeText(this, builtinFirmwareTv.getText(), Toast.LENGTH_SHORT).show());
         ImageView refreshButton = findViewById(R.id.refresh_button);
-        refreshButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) { requestRefresh("manual", true); }
-        });
-        addonAdapterSupportIv.setOnClickListener(new PackageActionListener(AntPackages.USB_SERVICE));
-        builtinFirmwareIv.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                if (Build.VERSION.SDK_INT >= 23 && activeSnapshot != null
-                        && activeSnapshot.firmware.builtInState == AntFirmwareFacts.BuiltInState.PERMISSION_REQUIRED) {
-                    requestPermissions(new String[] {BuiltInAntFirmwareProbe.HAL_PERMISSION}, ANT_HAL_PERMISSION_REQUEST);
-                } else {
-                    openPackageAction(view, AntPackages.RADIO_SERVICE);
-                }
-            }
-        });
-        antRadioServiceIv.setOnClickListener(new PackageActionListener(AntPackages.RADIO_SERVICE));
-        antUsbServiceIv.setOnClickListener(new PackageActionListener(AntPackages.USB_SERVICE));
-        antPluginsIv.setOnClickListener(new PackageActionListener(AntPackages.PLUGINS_SERVICE));
+        refreshButton.setOnClickListener(view -> requestRefresh("manual", true));
         tintActionIcon(refreshButton);
-        tintActionIcon(addonAdapterSupportIv);
-        tintActionIcon(builtinFirmwareIv);
-        tintActionIcon(antRadioServiceIv);
-        tintActionIcon(antUsbServiceIv);
-        tintActionIcon(antPluginsIv);
         render(AntSupportSnapshot.checking());
     }
 
@@ -269,8 +248,8 @@ public class MainActivity extends Activity {
     }
 
     private static AntSupportSnapshot.ServiceState serviceStateForPackage(PackageState state) {
-        if (state == null) return AntSupportSnapshot.ServiceState.SERVICE_MISSING;
-        if (state.kind == PackageState.Kind.MISSING || state.kind == PackageState.Kind.NOT_VISIBLE) {
+        if (state == null || state.isLookupInconclusive()) return AntSupportSnapshot.ServiceState.QUERY_ERROR;
+        if (state.kind == PackageState.Kind.MISSING) {
             return AntSupportSnapshot.ServiceState.SERVICE_MISSING;
         }
         if (state.kind == PackageState.Kind.INSTALLED_DISABLED) {
@@ -278,9 +257,6 @@ public class MainActivity extends Activity {
         }
         if (state.kind == PackageState.Kind.VERSION_TOO_OLD) {
             return AntSupportSnapshot.ServiceState.SERVICE_TOO_OLD;
-        }
-        if (state.kind == PackageState.Kind.QUERY_ERROR) {
-            return AntSupportSnapshot.ServiceState.QUERY_ERROR;
         }
         return AntSupportSnapshot.ServiceState.NOT_QUERIED;
     }
@@ -433,7 +409,10 @@ public class MainActivity extends Activity {
 
     private void render(AntSupportSnapshot snapshot) {
         AntReadinessResult result = AntReadinessEvaluator.evaluate(snapshot);
-        readinessTv.setText(readinessText(result.readiness));
+        readinessTv.setText(result.message);
+        readinessAction.setVisibility(result.action == null ? View.GONE : View.VISIBLE);
+        readinessAction.setText(result.action == null ? null : actionLabel(result.action));
+        bindAction(readinessAction, result.action);
         boolean verified = result.readiness == AntReadiness.READY_BUILT_IN
                 || result.readiness == AntReadiness.READY_EXTERNAL_USB
                 || result.readiness == AntReadiness.VERIFIED_BUILT_IN
@@ -444,7 +423,9 @@ public class MainActivity extends Activity {
                 || result.readiness == AntReadiness.SETUP_REQUIRED_ADAPTER
                 || result.readiness == AntReadiness.DETECTED_EXTERNAL_USB ? statusWarningColor : statusErrorColor;
         readinessTv.setTextColor(color);
-        antCapableIv.setImageResource(verified ? R.drawable.ic_ok_green_36dp : R.drawable.ic_nok_red_36dp);
+        int statusIcon = verified ? R.drawable.ic_ok_green_36dp
+                : result.action == null ? R.drawable.ic_nok_red_36dp : result.action.kind.icon;
+        antCapableIv.setImageResource(statusIcon);
         antCapableIv.setColorFilter(color, PorterDuff.Mode.SRC_IN);
 
         boolean checking = snapshot.probeStatus == AntSupportSnapshot.ProbeStatus.CHECKING;
@@ -462,13 +443,11 @@ public class MainActivity extends Activity {
                 || snapshot.halService != null && snapshot.halService.isInstalled());
         boolean showUsbRows = usbHostDeclared || !snapshot.usbDevices.isEmpty();
         setRowVisibility(addonAdapterSupportRow, addonAdapterSupportDivider, showUsbRows);
-        setBooleanStatus(addonAdapterSupportTv, checking ? null
-                : snapshot.usbService != null && snapshot.usbService.isInstalled());
-        setPackageAction(addonAdapterSupportIv, snapshot.usbService);
-        setPackageStatus(antRadioServiceTv, antRadioServiceIv, snapshot.radioService);
-        setPackageStatus(antUsbServiceTv, antUsbServiceIv, snapshot.usbService);
-        setPackageStatus(antPluginsTv, antPluginsIv, snapshot.pluginsService);
-        setPackageStatus(antHalServiceTv, null, snapshot.halService);
+        setPackageStatus(addonAdapterSupportTv, addonAdapterSupportIv, snapshot.usbService, false);
+        setPackageStatus(antRadioServiceTv, antRadioServiceIv, snapshot.radioPackageStatus(), true);
+        setPackageStatus(antUsbServiceTv, antUsbServiceIv, snapshot.usbService, true);
+        setPackageStatus(antPluginsTv, antPluginsIv, snapshot.pluginsService, true);
+        setPackageStatus(antHalServiceTv, null, snapshot.halService, true);
         setRowVisibility(antUsbServiceRow, antUsbServiceDivider, showUsbRows);
         boolean showScanIssue = !checking && snapshot.usbScanStatus.failed();
         usbScanStatusTv.setVisibility(showScanIssue ? View.VISIBLE : View.GONE);
@@ -478,9 +457,10 @@ public class MainActivity extends Activity {
         }
         renderAdapters(snapshot);
         renderUsbDevices(snapshot.usbDevices);
-        int permissionVisibility = snapshot.hasAntPermissionWarning() ? View.VISIBLE : View.INVISIBLE;
-        antRadioServiceLockIv.setVisibility(permissionVisibility);
-        antRadioServiceLock2Iv.setVisibility(permissionVisibility);
+        DiagnosticAction permissionAction = snapshot.hasAntPermissionWarning()
+                ? new DiagnosticAction(DiagnosticAction.Kind.RADIO_PERMISSION, AntPackages.RADIO_SERVICE) : null;
+        setStatusAction(antRadioServiceLockIv, permissionAction);
+        setStatusAction(antRadioServiceLock2Iv, permissionAction);
     }
 
     private void setRowVisibility(View row, View divider, boolean visible) {
@@ -509,8 +489,8 @@ public class MainActivity extends Activity {
         unknownAdaptersRow.setVisibility(unknown.isEmpty() ? View.GONE : View.VISIBLE);
         unknownAdaptersTv.setText(joinFirmware(unknown));
         builtinAntDetectedIv.setVisibility(View.INVISIBLE);
-        builtinFirmwareIv.setVisibility(View.INVISIBLE);
-        builtinFirmwareIv.setContentDescription(getString(R.string.ant_radio_service));
+        DiagnosticAction firmwareAction = null;
+        PackageState radio = snapshot.radioPackageStatus();
         builtinFirmwareTv.setTextColor(statusWarningColor);
         if (!builtin.isEmpty()) {
             builtinFirmwareTv.setText(joinFirmware(builtin));
@@ -520,36 +500,38 @@ public class MainActivity extends Activity {
             builtinFirmwareTv.setTextColor(statusSuccessColor);
         } else if (snapshot.firmware.builtInState == AntFirmwareFacts.BuiltInState.PERMISSION_REQUIRED) {
             builtinFirmwareTv.setText(R.string.allow_ant_access);
-            builtinFirmwareIv.setContentDescription(getString(R.string.allow_ant_access));
-            setActionIcon(builtinFirmwareIv, R.drawable.ic_info_outline_white_24dp);
-            builtinFirmwareIv.setVisibility(View.VISIBLE);
+            firmwareAction = new DiagnosticAction(DiagnosticAction.Kind.HAL_PERMISSION, null);
         } else if (snapshot.firmware.builtInState == AntFirmwareFacts.BuiltInState.CHECKING
                 || snapshot.serviceState == AntSupportSnapshot.ServiceState.QUERYING) {
             builtinFirmwareTv.setText(R.string.checking);
         } else if (snapshot.firmware.builtInState == AntFirmwareFacts.BuiltInState.FAILED) {
             builtinFirmwareTv.setText(R.string.firmware_unreadable);
-        } else if (snapshot.builtInFeatureDeclared
-                && snapshot.serviceState == AntSupportSnapshot.ServiceState.SERVICE_TOO_OLD) {
-            builtinFirmwareTv.setText(R.string.update_ars);
-            builtinFirmwareIv.setContentDescription(getString(R.string.update_ant_radio_service));
-            setActionIcon(builtinFirmwareIv, R.drawable.ic_file_download_black_24dp);
-            builtinFirmwareIv.setTag(NO_TAG);
-            builtinFirmwareIv.setVisibility(View.VISIBLE);
-        } else if (snapshot.builtInFeatureDeclared) {
-            if (snapshot.radioService != null && snapshot.radioService.kind == PackageState.Kind.INSTALLED_DISABLED) {
-                builtinFirmwareTv.setText(R.string.enable_ars);
-                builtinFirmwareIv.setContentDescription(getString(R.string.open_ant_radio_service_settings));
-            } else if (snapshot.radioService == null || !snapshot.radioService.isInstalledEnabled()) {
-                builtinFirmwareTv.setText(R.string.requires_ars);
-            } else {
-                builtinFirmwareTv.setText(R.string.firmware_unreadable);
-                builtinAntDetectedIv.setVisibility(View.VISIBLE);
+        } else if (snapshot.builtInFeatureDeclared && radio != null) {
+            switch (radio.kind) {
+                case VERSION_TOO_OLD:
+                    builtinFirmwareTv.setText(R.string.update_ars);
+                    break;
+                case INSTALLED_DISABLED:
+                    builtinFirmwareTv.setText(R.string.enable_ars);
+                    break;
+                case MISSING:
+                    builtinFirmwareTv.setText(R.string.requires_ars);
+                    break;
+                case INSTALLED_ENABLED:
+                    builtinFirmwareTv.setText(R.string.firmware_unreadable);
+                    builtinAntDetectedIv.setVisibility(View.VISIBLE);
+                    break;
+                default:
+                    builtinFirmwareTv.setText(R.string.package_check_unknown);
+                    break;
             }
-            setPackageAction(builtinFirmwareIv, snapshot.radioService);
+            firmwareAction = DiagnosticAction.forPackage(radio);
         } else {
             builtinFirmwareTv.setText(R.string.not_available);
             builtinFirmwareTv.setTextColor(statusErrorColor);
         }
+
+        setStatusAction(builtinFirmwareIv, firmwareAction);
 
         String externalText = ExternalAdapterReadings.format(external, snapshot.firmware.usbVersions.values(),
                 getString(R.string.ant_radio_service), getString(R.string.usb_devices),
@@ -605,49 +587,64 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void setPackageStatus(TextView text, ImageView icon, PackageState state) {
-        if (icon != null) setPackageAction(icon, state);
+    private void setPackageStatus(TextView text, ImageView icon, PackageState state, boolean showVersion) {
+        if (icon != null) setStatusAction(icon, DiagnosticAction.forPackage(state));
         if (state == null) {
             text.setText(R.string.checking);
             text.setTextColor(statusWarningColor);
-            return;
-        }
-        if (state.isInstalledEnabled() || state.kind == PackageState.Kind.VERSION_TOO_OLD) {
-            text.setText(state.versionName);
-            text.setTextColor(state.isInstalledEnabled() ? statusSuccessColor : statusWarningColor);
+        } else if (state.isInstalledEnabled()) {
+            text.setText(showVersion ? state.versionName : getString(R.string.yes));
+            text.setTextColor(statusSuccessColor);
+        } else if (state.kind == PackageState.Kind.VERSION_TOO_OLD) {
+            text.setText(getString(R.string.package_update_required, state.versionName));
+            text.setTextColor(statusWarningColor);
+        } else if (state.kind == PackageState.Kind.INSTALLED_DISABLED) {
+            text.setText(R.string.disabled);
+            text.setTextColor(statusWarningColor);
+        } else if (state.isLookupInconclusive()) {
+            text.setText(R.string.package_check_unknown);
+            text.setTextColor(statusWarningColor);
         } else {
-            text.setText(state.kind == PackageState.Kind.INSTALLED_DISABLED ? R.string.disabled : R.string.not_available);
-            text.setTextColor(state.kind == PackageState.Kind.INSTALLED_DISABLED ? statusWarningColor : statusErrorColor);
+            text.setText(showVersion ? R.string.not_found : R.string.no);
+            text.setTextColor(statusErrorColor);
         }
     }
 
-    private void setPackageAction(ImageView icon, PackageState state) {
-        icon.setVisibility(state == null ? View.INVISIBLE : View.VISIBLE);
-        boolean installed = state != null && state.isInstalled();
-        setActionIcon(icon, installed ? R.drawable.ic_info_outline_white_24dp
-                : R.drawable.ic_file_download_black_24dp);
-        icon.setTag(installed ? YES_TAG : NO_TAG);
-    }
-
-    private int readinessText(AntReadiness readiness) {
-        switch (readiness) {
-            case READY_BUILT_IN: return R.string.ready_built_in;
-            case READY_EXTERNAL_USB: return R.string.ready_external_usb;
-            case VERIFIED_BUILT_IN: return R.string.verified_built_in;
-            case VERIFIED_EXTERNAL_USB: return R.string.verified_external_usb;
-            case DETECTED_EXTERNAL_USB: return R.string.detected_via_usb;
-            case SETUP_REQUIRED_SERVICE: return R.string.setup_required_service;
-            case SETUP_REQUIRED_ADAPTER: return R.string.setup_required_adapter;
-            case BLOCKED_PERMISSION: return R.string.blocked_permission;
-            case UNSUPPORTED: return R.string.unsupported;
-            case UNKNOWN_ERROR: return R.string.unknown_error;
-            default: return R.string.checking;
+    private void setStatusAction(ImageView icon, DiagnosticAction action) {
+        icon.setVisibility(action == null ? View.INVISIBLE : View.VISIBLE);
+        icon.setContentDescription(action == null ? null : actionLabel(action));
+        bindAction(icon, action);
+        if (action != null) {
+            icon.setImageResource(action.kind.icon);
+            int color = action.kind == DiagnosticAction.Kind.RADIO_PERMISSION ? statusErrorColor : actionIconColor;
+            icon.setColorFilter(color, PorterDuff.Mode.SRC_IN);
         }
     }
 
-    private void setActionIcon(ImageView imageView, int drawableResource) {
-        imageView.setImageResource(drawableResource);
-        tintActionIcon(imageView);
+    private void bindAction(View view, DiagnosticAction action) {
+        view.setOnClickListener(action == null ? null : clicked -> performAction(action));
+        view.setClickable(action != null);
+        view.setFocusable(action != null);
+    }
+
+    private String actionLabel(DiagnosticAction action) {
+        switch (action.kind) {
+            case INSTALL:
+            case UPDATE:
+            case ENABLE:
+            case APP_INFO:
+            case RETRY_PACKAGE:
+                return getString(action.kind.label, packageLabel(action.packageName));
+            default:
+                return getString(action.kind.label);
+        }
+    }
+
+    private String packageLabel(String packageName) {
+        if (AntPackages.RADIO_SERVICE.equals(packageName)) return getString(R.string.radio_service_name);
+        if (AntPackages.USB_SERVICE.equals(packageName)) return getString(R.string.usb_service_name);
+        if (AntPackages.PLUGINS_SERVICE.equals(packageName)) return getString(R.string.plugins_name);
+        return packageName;
     }
 
     private void tintActionIcon(ImageView imageView) {
@@ -664,56 +661,49 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    public void statusIconClick(View view) {
-        if (view.getId() == R.id.builtin_ant_detected_iv) {
-            Toast.makeText(this, builtinFirmwareTv.getText(), Toast.LENGTH_SHORT).show();
-        } else if (view.getId() == R.id.ant_radio_service_lock_iv
-                || view.getId() == R.id.ant_radio_service_lock2_iv) {
-            new AlertDialog.Builder(this).setIcon(R.drawable.ic_lock_red_24dp)
-                    .setTitle(R.string.error_title).setMessage(R.string.use_ant_hardware_permission)
-                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                        @Override public void onClick(DialogInterface dialog, int which) {
-                            showInstalledAppDetails(MainActivity.this, AntPackages.RADIO_SERVICE);
-                        }
-                    }).show();
+    private void performAction(DiagnosticAction action) {
+        switch (action.kind.destination) {
+            case LISTING:
+                if (!action.openListing(uri -> tryOpen(new Intent(Intent.ACTION_VIEW, Uri.parse(uri))))) {
+                    new AlertDialog.Builder(this)
+                            .setMessage(getString(R.string.package_listing_unavailable,
+                                    packageLabel(action.packageName), action.packageName))
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                }
+                break;
+            case SETTINGS:
+                showInstalledAppDetails(action.packageName);
+                break;
+            case RADIO_PERMISSION:
+                new AlertDialog.Builder(this).setIcon(R.drawable.ic_lock_red_24dp)
+                        .setTitle(R.string.radio_service_permission_required)
+                        .setMessage(R.string.use_ant_hardware_permission)
+                        .setPositiveButton(R.string.open_ant_radio_service_settings,
+                                (dialog, which) -> showInstalledAppDetails(action.packageName))
+                        .show();
+                break;
+            case HAL_PERMISSION:
+                if (Build.VERSION.SDK_INT >= 23) {
+                    requestPermissions(new String[] {BuiltInAntFirmwareProbe.HAL_PERMISSION}, ANT_HAL_PERMISSION_REQUEST);
+                }
+                break;
+            case REFRESH:
+                requestRefresh("retry diagnosis");
+                break;
         }
     }
 
-    private final class PackageActionListener implements View.OnClickListener {
-        private final String packageName;
-        PackageActionListener(String packageName) { this.packageName = packageName; }
-
-        @Override public void onClick(View view) {
-            openPackageAction(view, packageName);
-        }
-    }
-
-    private void openPackageAction(View view, String packageName) {
-        if (YES_TAG.equals(view.getTag())) showInstalledAppDetails(this, packageName);
-        else openPackageListing(packageName);
-    }
-
-    private void openPackageListing(String packageName) {
-        Intent market = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName));
+    private boolean tryOpen(Intent intent) {
         try {
-            startActivity(market);
-            return;
+            startActivity(intent);
+            return true;
         } catch (ActivityNotFoundException | SecurityException e) {
-            // A browser may still be available.
+            return false;
         }
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=" + packageName)));
-            return;
-        } catch (ActivityNotFoundException e) {
-            // Fall through to a visible explanation.
-        } catch (SecurityException e) {
-            // Fall through to a visible explanation.
-        }
-        Toast.makeText(this, R.string.no_app_for_action, Toast.LENGTH_SHORT).show();
     }
 
-    private static void showInstalledAppDetails(Context context, String packageName) {
+    private void showInstalledAppDetails(String packageName) {
         Intent intent = new Intent();
         if (Build.VERSION.SDK_INT >= 9) {
             intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
@@ -723,12 +713,8 @@ public class MainActivity extends Activity {
             intent.setClassName("com.android.settings", "com.android.settings.InstalledAppDetails");
             intent.putExtra(Build.VERSION.SDK_INT == 8 ? "pkg" : "com.android.settings.ApplicationPkgName", packageName);
         }
-        try {
-            context.startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(context, R.string.no_app_for_action, Toast.LENGTH_SHORT).show();
-        } catch (SecurityException e) {
-            Toast.makeText(context, R.string.no_app_for_action, Toast.LENGTH_SHORT).show();
+        if (!tryOpen(intent)) {
+            Toast.makeText(this, R.string.no_app_for_action, Toast.LENGTH_SHORT).show();
         }
     }
 

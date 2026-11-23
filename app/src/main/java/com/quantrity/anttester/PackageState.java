@@ -18,6 +18,8 @@ final class PackageState {
 
     boolean isInstalledEnabled() { return kind == Kind.INSTALLED_ENABLED; }
 
+    boolean isLookupInconclusive() { return kind == Kind.NOT_VISIBLE || kind == Kind.QUERY_ERROR; }
+
     boolean isInstalled() {
         return isInstalledEnabled() || kind == Kind.INSTALLED_DISABLED || kind == Kind.VERSION_TOO_OLD;
     }

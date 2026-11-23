@@ -1,7 +1,7 @@
 package com.quantrity.anttester;
 
 final class PermissionState {
-    enum Kind { GRANTED, NOT_DECLARED, DENIED, QUERY_ERROR }
+    enum Kind { GRANTED, NOT_DECLARED, UNKNOWN, DENIED, QUERY_ERROR }
     final Kind kind;
     final String permission;
 

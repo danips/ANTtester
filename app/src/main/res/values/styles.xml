@@ -45,6 +45,10 @@
         <item name="android:padding">12dp</item>
     </style>
 
+    <style name="Widget.AntTester.DiagnosticActionIcon" parent="Widget.AntTester.ActionIcon">
+        <item name="android:background">@drawable/bg_diagnostic_action</item>
+    </style>
+
     <style name="Widget.AntTester.HeroActionIcon" parent="android:style/Widget.ImageButton">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>

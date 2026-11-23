@@ -17,13 +17,13 @@ final class PermissionInspector {
 
     static PermissionState inspect(String[] requested, int[] flags) {
         if (requested == null || flags == null) {
-            return new PermissionState(PermissionState.Kind.NOT_DECLARED, ANT_HARDWARE_PERMISSION);
+            return new PermissionState(PermissionState.Kind.UNKNOWN, ANT_HARDWARE_PERMISSION);
         }
         PermissionState fallback = new PermissionState(PermissionState.Kind.NOT_DECLARED, ANT_HARDWARE_PERMISSION);
         for (int i = 0; i < requested.length; i++) {
             String permission = requested[i];
             if (BuiltInAntFirmwareProbe.HAL_PERMISSION.equals(permission) || ANT_HARDWARE_PERMISSION.equals(permission)) {
-                PermissionState.Kind kind = i >= flags.length ? PermissionState.Kind.NOT_DECLARED
+                PermissionState.Kind kind = i >= flags.length ? PermissionState.Kind.UNKNOWN
                         : (flags[i] & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0
                         ? PermissionState.Kind.GRANTED : PermissionState.Kind.DENIED;
                 PermissionState result = new PermissionState(kind, permission);

@@ -18,9 +18,11 @@ public class PermissionInspectorTest {
     }
 
     @Test public void incompleteMetadataIsNotAnExplicitDenial() {
-        assertEquals(PermissionState.Kind.NOT_DECLARED, PermissionInspector.inspect(null, null).kind);
-        assertEquals(PermissionState.Kind.NOT_DECLARED,
+        assertEquals(PermissionState.Kind.UNKNOWN, PermissionInspector.inspect(null, null).kind);
+        assertEquals(PermissionState.Kind.UNKNOWN,
                 PermissionInspector.inspect(new String[]{PERMISSION}, new int[0]).kind);
+        assertEquals(PermissionState.Kind.NOT_DECLARED,
+                PermissionInspector.inspect(new String[0], new int[0]).kind);
     }
 
     @Test public void usesTheHalPermissionWhenTheRadioServiceDeclaresBoth() {

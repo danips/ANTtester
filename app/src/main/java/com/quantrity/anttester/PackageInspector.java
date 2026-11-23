@@ -39,7 +39,7 @@ final class PackageInspector {
     PermissionState inspectAntPermission() {
         try {
             if (Build.VERSION.SDK_INT < 16) {
-                return new PermissionState(PermissionState.Kind.NOT_DECLARED,
+                return new PermissionState(PermissionState.Kind.UNKNOWN,
                         PermissionInspector.ANT_HARDWARE_PERMISSION);
             }
             PackageInfo info = context.getPackageManager().getPackageInfo(AntPackages.RADIO_SERVICE,

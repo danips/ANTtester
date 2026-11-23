@@ -106,9 +106,18 @@ final class AntSupportSnapshot {
     }
 
     boolean hasAntPermissionWarning() {
-        return serviceState == ServiceState.PERMISSION_BLOCKED
-                || (hasBuiltInAnt() && radioService != null && radioService.isInstalledEnabled()
-                && antPermission.kind == PermissionState.Kind.DENIED);
+        return antPermission.kind == PermissionState.Kind.DENIED
+                && radioService != null && radioService.isInstalledEnabled()
+                && (hasBuiltInAnt() || serviceState == ServiceState.PERMISSION_BLOCKED);
+    }
+
+    PackageState radioPackageStatus() {
+        if (serviceState == ServiceState.SERVICE_TOO_OLD && radioService != null
+                && radioService.isInstalledEnabled()) {
+            return new PackageState(radioService.packageName, PackageState.Kind.VERSION_TOO_OLD,
+                    radioService.versionName, radioService.versionCode, radioService.detail);
+        }
+        return radioService;
     }
 
     boolean allowsDirectBuiltInProbe() {
