@@ -12,7 +12,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.ServiceConnection;
 import android.graphics.Insets;
 import android.graphics.PorterDuff;
 import android.hardware.usb.UsbDevice;
@@ -21,7 +20,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
@@ -31,15 +29,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.dsi.ant.AntService;
 import com.dsi.ant.AntSupportChecker;
-import com.dsi.ant.channel.AdapterInfo;
-import com.dsi.ant.channel.ChannelNotAvailableException;
-import com.dsi.ant.channel.ChannelNotAvailableReason;
-import com.dsi.ant.channel.UnsupportedFeatureException;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -55,9 +47,6 @@ public class MainActivity extends Activity {
     private static final String YES_TAG = "Y";
     private static final String NO_TAG = "N";
     private static final int ANT_HAL_PERMISSION_REQUEST = 1;
-    private static final int MAX_TRANSIENT_SERVICE_RETRIES = 4;
-    private static final long SERVICE_RETRY_DELAY_MS = 250L;
-    private static final long SERVICE_QUERY_TIMEOUT_MS = 3000L;
 
     private ImageView antCapableIv;
     private TextView readinessTv;
@@ -103,19 +92,29 @@ public class MainActivity extends Activity {
     private PackageInspector packageInspector;
     private UsbInspector usbInspector;
     private BuiltInAntFirmwareProbe builtInFirmwareProbe;
-    private RadioConnection radioConnection;
     private String usbPermissionAction;
     private PendingIntent usbPermissionRequest;
     private boolean usbReceiverRegistered;
-    private boolean lifecycleActive;
-    private boolean refreshActive;
-    private boolean refreshAgain;
-    private boolean usbAccessQueued;
-    private long nextGeneration;
-    private long activeGeneration;
     private Future<?> probeFuture;
     private Future<?> usbFirmwareFuture;
     private AntSupportSnapshot activeSnapshot;
+    private final AntRefresh refresh = new AntRefresh(new RadioSession.Scheduler() {
+        @Override public void postDelayed(Runnable task, long delayMillis) {
+            mainHandler.postDelayed(task, delayMillis);
+        }
+
+        @Override public void remove(Runnable task) { mainHandler.removeCallbacks(task); }
+    }, serviceExecutor, new AntRefresh.Listener() {
+        @Override public void startProbes(long generation, String reason, boolean requestUsbAccess) {
+            startRefresh(generation, reason, requestUsbAccess);
+        }
+
+        @Override public void cancelProbes() { cancelProbeWork(); }
+
+        @Override public void onRadioResult(long generation, RadioSession.Result result) {
+            applyServiceResult(generation, result);
+        }
+    });
 
     private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -129,79 +128,6 @@ public class MainActivity extends Activity {
             requestRefresh("USB permission");
         }
     };
-
-    private final class RadioConnection implements ServiceConnection {
-        final long generation;
-        AntService service;
-        Future<?> queryFuture;
-        final RadioSession session = new RadioSession(new RadioSession.Scheduler() {
-            @Override public void postDelayed(Runnable task, long delayMillis) {
-                mainHandler.postDelayed(task, delayMillis);
-            }
-            @Override public void remove(Runnable task) { mainHandler.removeCallbacks(task); }
-        }, new RadioSession.Listener() {
-            @Override public void query() { queryAdapters(RadioConnection.this); }
-            @Override public void timedOut() {
-                if (isActive()) {
-                    applyServiceResult(generation, AntSupportSnapshot.ServiceState.TIMED_OUT,
-                            Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service query timed out");
-                }
-            }
-        }, MAX_TRANSIENT_SERVICE_RETRIES, SERVICE_RETRY_DELAY_MS);
-
-        void cleanup() {
-            session.close();
-            if (queryFuture != null) queryFuture.cancel(true);
-            queryFuture = null;
-            service = null;
-            try {
-                unbindService(this);
-            } catch (IllegalArgumentException e) {
-                Log.w(TAG, "ANT service unbind state mismatch");
-            }
-        }
-
-        RadioConnection(long generation) { this.generation = generation; }
-
-        private boolean isActive() {
-            return radioConnection == this && isCurrent(generation);
-        }
-
-        @Override public void onServiceConnected(ComponentName name, IBinder service) {
-            if (!isActive()) return;
-            try {
-                this.service = new AntService(service);
-                queryAdapters(this);
-            } catch (RuntimeException e) {
-                Log.w(TAG, "ANT service returned an invalid binder, generation=" + generation, e);
-                applyServiceResult(generation, AntSupportSnapshot.ServiceState.QUERY_ERROR,
-                        Collections.<AntAdapterSnapshot>emptyList(), "Invalid ANT service binder");
-            }
-        }
-
-        @Override public void onServiceDisconnected(ComponentName name) {
-            if (isActive()) {
-                applyServiceResult(generation, AntSupportSnapshot.ServiceState.QUERY_ERROR,
-                        Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service disconnected");
-            }
-        }
-
-        @TargetApi(26)
-        @Override public void onBindingDied(ComponentName name) {
-            if (isActive()) {
-                applyServiceResult(generation, AntSupportSnapshot.ServiceState.BIND_FAILED,
-                        Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service binding died");
-            }
-        }
-
-        @TargetApi(26)
-        @Override public void onNullBinding(ComponentName name) {
-            if (isActive()) {
-                applyServiceResult(generation, AntSupportSnapshot.ServiceState.BIND_FAILED,
-                        Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service returned no binding");
-            }
-        }
-    }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -280,16 +206,12 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        lifecycleActive = true;
         registerUsbReceiver();
-        requestRefresh("initial/resume");
+        refresh.resume();
     }
 
     @Override protected void onPause() {
-        lifecycleActive = false;
-        nextGeneration++;
-        cancelProbeWork();
-        doUnbindAntRadioService();
+        refresh.pause();
         unregisterUsbReceiver();
         super.onPause();
     }
@@ -304,22 +226,14 @@ public class MainActivity extends Activity {
         requestRefresh(reason, false);
     }
 
-    private void requestRefresh(String reason, final boolean requestUsbAccess) {
-        if (!lifecycleActive) return;
-        if (refreshActive) {
-            refreshAgain = true;
-            usbAccessQueued |= requestUsbAccess;
-            return;
-        }
-        refreshActive = true;
-        activeGeneration = ++nextGeneration;
+    private void requestRefresh(String reason, boolean requestUsbAccess) {
+        refresh.request(reason, requestUsbAccess);
+    }
+
+    private void startRefresh(final long generation, String reason, final boolean requestUsbAccess) {
         activeSnapshot = AntSupportSnapshot.checking();
-        doUnbindAntRadioService();
         render(activeSnapshot);
-        final long generation = activeGeneration;
-        probeFuture = probeExecutor.submit(new Runnable() {
-            @Override public void run() { collectLocalFacts(generation, requestUsbAccess); }
-        });
+        probeFuture = probeExecutor.submit(() -> collectLocalFacts(generation, requestUsbAccess));
         Log.d(TAG, "refresh started, generation=" + generation + ", reason=" + reason);
     }
 
@@ -373,7 +287,7 @@ public class MainActivity extends Activity {
 
     private void onLocalFacts(long generation, AntSupportSnapshot snapshot, UsbInspector.Scan<UsbDevice> usbScan,
                               boolean requestUsbAccess) {
-        if (!isCurrent(generation)) return;
+        if (!refresh.isCurrent(generation)) return;
         boolean canQuery = snapshot.canQueryRadioService();
         activeSnapshot = canQuery ? snapshot.withService(AntSupportSnapshot.ServiceState.QUERYING,
                 snapshot.adapters, null) : snapshot;
@@ -382,8 +296,8 @@ public class MainActivity extends Activity {
             startUsbFirmwareProbe(generation, usbScan, requestUsbAccess);
         }
         render(activeSnapshot);
-        if (canQuery) beginServiceBinding(generation);
-        finishRefresh(generation);
+        if (canQuery) refresh.queryRadio(generation, new AntRadioBinding(this));
+        refresh.finish(generation, activeSnapshot);
     }
 
     private void startBuiltInFirmwareProbe(final long generation) {
@@ -403,12 +317,12 @@ public class MainActivity extends Activity {
                 AntFirmwareFacts.BuiltInState.CHECKING, null));
         BuiltInAntFirmwareProbe.Listener listener = new BuiltInAntFirmwareProbe.Listener() {
             @Override public void onResult(String version) {
-                if (!isCurrent(generation)) return;
+                if (!refresh.isCurrent(generation)) return;
                 activeSnapshot = activeSnapshot.withFirmware(activeSnapshot.firmware.withBuiltIn(
                         version == null ? AntFirmwareFacts.BuiltInState.FAILED
                                 : AntFirmwareFacts.BuiltInState.VERIFIED, version));
                 render(activeSnapshot);
-                finishRefresh(generation);
+                refresh.finish(generation, activeSnapshot);
             }
         };
         if (legacy) builtInFirmwareProbe.startLegacy(service, listener);
@@ -447,11 +361,11 @@ public class MainActivity extends Activity {
                 }
                 mainHandler.post(new Runnable() {
                     @Override public void run() {
-                        if (!isCurrent(generation)) return;
+                        if (!refresh.isCurrent(generation)) return;
                         usbFirmwareFuture = null;
                         activeSnapshot = activeSnapshot.withFirmware(activeSnapshot.firmware.withUsb(versions, false));
                         render(activeSnapshot);
-                        finishRefresh(generation);
+                        refresh.finish(generation, activeSnapshot);
                     }
                 });
             }
@@ -483,124 +397,13 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void beginServiceBinding(final long generation) {
-        final RadioConnection connection = new RadioConnection(generation);
-        radioConnection = connection;
-        try {
-            if (!AntService.bindService(this, connection)) {
-                applyServiceResult(generation, AntSupportSnapshot.ServiceState.BIND_FAILED,
-                        Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service rejected binding");
-            } else {
-                connection.session.start(SERVICE_QUERY_TIMEOUT_MS);
-            }
-        } catch (SecurityException e) {
-            Log.w(TAG, "ANT service bind denied, generation=" + generation, e);
-            applyServiceResult(generation, AntSupportSnapshot.ServiceState.PERMISSION_BLOCKED,
-                    Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service permission denied");
-        } catch (RuntimeException e) {
-            Log.w(TAG, "ANT service bind failed, generation=" + generation, e);
-            applyServiceResult(generation, AntSupportSnapshot.ServiceState.BIND_FAILED,
-                    Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service bind failed");
+    private void applyServiceResult(long generation, RadioSession.Result result) {
+        if (result.failure != null) {
+            Log.w(TAG, result.issue + ", generation=" + generation, result.failure);
         }
-    }
-
-    private void queryAdapters(final RadioConnection connection) {
-        if (!connection.isActive() || connection.service == null) return;
-        final long generation = connection.generation;
-        final AntService service = connection.service;
-        connection.queryFuture = serviceExecutor.submit(new Runnable() {
-            @Override public void run() {
-                try {
-                    Collection<AdapterInfo> infos = service.getAdapterProvider().getAdaptersInfo(getApplicationContext());
-                    ArrayList<AntAdapterSnapshot> adapters = new ArrayList<AntAdapterSnapshot>();
-                    if (infos != null) {
-                        for (AdapterInfo info : infos) if (info != null) adapters.add(AntAdapterSnapshot.from(info));
-                    }
-                    adapters = new ArrayList<AntAdapterSnapshot>(AntAdapterSorter.sort(adapters));
-                    postServiceResult(connection, adapters.isEmpty()
-                                    ? AntSupportSnapshot.ServiceState.NO_ADAPTER : AntSupportSnapshot.ServiceState.AVAILABLE,
-                            adapters, null);
-                } catch (UnsupportedFeatureException e) {
-                    postServiceResult(connection, AntSupportSnapshot.ServiceState.SERVICE_TOO_OLD,
-                            Collections.<AntAdapterSnapshot>emptyList(), "ANT adapter API is not supported");
-                } catch (SecurityException e) {
-                    postServiceResult(connection, AntSupportSnapshot.ServiceState.PERMISSION_BLOCKED,
-                            Collections.<AntAdapterSnapshot>emptyList(), "ANT service permission blocked");
-                } catch (android.os.RemoteException e) {
-                    postServiceResult(connection, AntSupportSnapshot.ServiceState.QUERY_ERROR,
-                            Collections.<AntAdapterSnapshot>emptyList(), "ANT service remote query failed");
-                } catch (ChannelNotAvailableException e) {
-                    if (e.reasonCode == ChannelNotAvailableReason.SERVICE_INITIALIZING) {
-                        postServiceInitializing(connection);
-                    } else if (e.reasonCode == ChannelNotAvailableReason.NO_ADAPTERS_EXIST) {
-                        postServiceResult(connection, AntSupportSnapshot.ServiceState.NO_ADAPTER,
-                                Collections.<AntAdapterSnapshot>emptyList(), null);
-                    } else {
-                        postServiceResult(connection, AntSupportSnapshot.ServiceState.QUERY_ERROR,
-                                Collections.<AntAdapterSnapshot>emptyList(), "ANT adapter is not available");
-                    }
-                } catch (RuntimeException e) {
-                    Log.w(TAG, "ANT adapter query failed, generation=" + generation, e);
-                    postServiceResult(connection, AntSupportSnapshot.ServiceState.QUERY_ERROR,
-                            Collections.<AntAdapterSnapshot>emptyList(), "ANT adapter query failed");
-                }
-            }
-        });
-    }
-
-    private void postServiceInitializing(final RadioConnection connection) {
-        mainHandler.post(new Runnable() {
-            @Override public void run() {
-                if (!connection.isActive()) return;
-                connection.queryFuture = null;
-                if (scheduleServiceRetry(connection)) return;
-                applyServiceResult(connection.generation, AntSupportSnapshot.ServiceState.TIMED_OUT,
-                        Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service query timed out");
-            }
-        });
-    }
-
-    private void postServiceResult(final RadioConnection connection, final AntSupportSnapshot.ServiceState state,
-                                   final List<AntAdapterSnapshot> adapters, final String issue) {
-        mainHandler.post(new Runnable() {
-            @Override public void run() {
-                if (!connection.isActive()) return;
-                connection.queryFuture = null;
-                if (state == AntSupportSnapshot.ServiceState.NO_ADAPTER && scheduleServiceRetry(connection)) return;
-                applyServiceResult(connection.generation, state, adapters, issue);
-            }
-        });
-    }
-
-    private boolean scheduleServiceRetry(final RadioConnection connection) {
-        return connection.service != null && connection.session.retry();
-    }
-
-    private void applyServiceResult(long generation, AntSupportSnapshot.ServiceState state,
-                                    List<AntAdapterSnapshot> adapters, String issue) {
-        if (!isCurrent(generation) || activeSnapshot == null
-                || activeSnapshot.serviceState != AntSupportSnapshot.ServiceState.QUERYING) return;
-        activeSnapshot = activeSnapshot.withService(state, adapters, issue);
-        doUnbindAntRadioService();
+        activeSnapshot = activeSnapshot.withService(result.state, result.adapters, result.issue);
         render(activeSnapshot);
-        finishRefresh(generation);
-    }
-
-    private void finishRefresh(long generation) {
-        if (!isCurrent(generation) || activeSnapshot.serviceState == AntSupportSnapshot.ServiceState.QUERYING
-                || activeSnapshot.firmware.builtInState == AntFirmwareFacts.BuiltInState.CHECKING
-                || activeSnapshot.firmware.usbChecking) return;
-        refreshActive = false;
-        if (refreshAgain && lifecycleActive) {
-            boolean requestUsbAccess = usbAccessQueued;
-            refreshAgain = false;
-            usbAccessQueued = false;
-            requestRefresh("coalesced", requestUsbAccess);
-        }
-    }
-
-    private boolean isCurrent(long generation) {
-        return lifecycleActive && refreshActive && activeGeneration == generation;
+        refresh.finish(generation, activeSnapshot);
     }
 
     private void cancelProbeWork() {
@@ -609,15 +412,6 @@ public class MainActivity extends Activity {
         if (usbFirmwareFuture != null) usbFirmwareFuture.cancel(true);
         usbFirmwareFuture = null;
         builtInFirmwareProbe.cancel();
-        refreshActive = false;
-        refreshAgain = false;
-        usbAccessQueued = false;
-    }
-
-    private void doUnbindAntRadioService() {
-        RadioConnection connection = radioConnection;
-        radioConnection = null;
-        if (connection != null) connection.cleanup();
     }
 
     private void registerUsbReceiver() {
@@ -861,8 +655,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        cancelProbeWork();
-        doUnbindAntRadioService();
+        refresh.pause();
         probeExecutor.shutdownNow();
         serviceExecutor.shutdownNow();
         usbFirmwareExecutor.shutdownNow();
