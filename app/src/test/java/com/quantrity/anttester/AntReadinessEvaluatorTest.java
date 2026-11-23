@@ -8,6 +8,7 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 public class AntReadinessEvaluatorTest {
     private static final String PERMISSION = "com.dsi.ant.permission.ANT";
@@ -109,21 +110,34 @@ public class AntReadinessEvaluatorTest {
 
     @Test public void usesTheLegacyRouteOnlyWhenTheBuiltInRadioIsUnambiguous() {
         PackageState old = new PackageState("radio", PackageState.Kind.VERSION_TOO_OLD, "3.0.0", 30000, null);
-        AntSupportSnapshot snapshot = legacySnapshot(old, true, false);
-        assertTrue(snapshot.allowsLegacyBuiltInProbe(16, false));
-        assertFalse(snapshot.allowsLegacyBuiltInProbe(23, false));
-        assertFalse(snapshot.allowsLegacyBuiltInProbe(16, true));
-        assertFalse(legacySnapshot(old, true, true).allowsLegacyBuiltInProbe(16, false));
-        assertFalse(legacySnapshot(old, false, false).allowsLegacyBuiltInProbe(16, false));
-        assertFalse(legacySnapshot(installed(), true, false).allowsLegacyBuiltInProbe(16, false));
+        UsbInspector.ScanStatus complete = UsbInspector.ScanStatus.COMPLETE;
+        List<UsbDeviceSnapshot> noDevices = Collections.emptyList();
+        AntSupportSnapshot snapshot = legacySnapshot(old, true, false, complete, noDevices);
+        assertTrue(snapshot.allowsLegacyBuiltInProbe(16));
+        assertFalse(snapshot.allowsLegacyBuiltInProbe(23));
+        UsbDeviceSnapshot attached = new UsbDeviceSnapshot(1, 0x0fcf, 0x1008, null, null, null, null, null);
+        assertFalse(legacySnapshot(old, true, false, complete, Collections.singletonList(attached))
+                .allowsLegacyBuiltInProbe(16));
+        assertFalse(legacySnapshot(old, true, false, UsbInspector.ScanStatus.ACCESS_DENIED, noDevices)
+                .allowsLegacyBuiltInProbe(16));
+        assertFalse(legacySnapshot(old, true, false, UsbInspector.ScanStatus.UNAVAILABLE, noDevices)
+                .allowsLegacyBuiltInProbe(16));
+        assertTrue(legacySnapshot(old, true, false, UsbInspector.ScanStatus.NOT_SUPPORTED, noDevices)
+                .allowsLegacyBuiltInProbe(11));
+        assertFalse(legacySnapshot(old, true, true, complete, noDevices).allowsLegacyBuiltInProbe(16));
+        assertFalse(legacySnapshot(old, false, false, complete, noDevices).allowsLegacyBuiltInProbe(16));
+        assertFalse(legacySnapshot(installed(), true, false, complete, noDevices).allowsLegacyBuiltInProbe(16));
     }
 
-    private static AntSupportSnapshot legacySnapshot(PackageState radio, boolean builtIn, boolean addOn) {
-        return new AntSupportSnapshot(AntSupportSnapshot.ProbeStatus.COMPLETE, builtIn, false, addOn,
+    private static AntSupportSnapshot legacySnapshot(PackageState radio, boolean builtIn, boolean addOn,
+                                                     UsbInspector.ScanStatus scanStatus,
+                                                     List<UsbDeviceSnapshot> devices) {
+        return new AntSupportSnapshot(AntSupportSnapshot.ProbeStatus.COMPLETE, builtIn,
+                UsbInspector.HostSupport.UNSUPPORTED, addOn,
                 radio, missing(), installed(), installed(),
                 new PermissionState(PermissionState.Kind.GRANTED, PERMISSION),
                 AntSupportSnapshot.ServiceState.SERVICE_TOO_OLD,
-                Collections.<AntAdapterSnapshot>emptyList(), Collections.<UsbDeviceSnapshot>emptyList(),
+                Collections.<AntAdapterSnapshot>emptyList(), devices, scanStatus,
                 Collections.<String>emptyList());
     }
 
@@ -168,6 +182,44 @@ public class AntReadinessEvaluatorTest {
         assertEquals(AntReadiness.UNSUPPORTED, AntReadinessEvaluator.evaluate(snapshot).readiness);
     }
 
+    @Test public void unknownHostSupportStillAllowsRadioQuery() {
+        AntSupportSnapshot snapshot = usbProbeResult(UsbInspector.HostSupport.UNKNOWN,
+                UsbInspector.ScanStatus.COMPLETE);
+        assertTrue(snapshot.canQueryRadioService());
+        assertEquals(AntReadiness.UNKNOWN_ERROR, AntReadinessEvaluator.evaluate(snapshot).readiness);
+
+        AntSupportSnapshot discovered = snapshot.withService(AntSupportSnapshot.ServiceState.AVAILABLE,
+                Collections.singletonList(new AntAdapterSnapshot(AntAdapterSnapshot.Kind.EXTERNAL, "1", "stick")),
+                null);
+        assertEquals(AntReadiness.READY_EXTERNAL_USB, AntReadinessEvaluator.evaluate(discovered).readiness);
+    }
+
+    @Test public void failedScanLeavesAdapterPresenceUndetermined() {
+        AntSupportSnapshot snapshot = usbProbeResult(UsbInspector.HostSupport.SUPPORTED,
+                UsbInspector.ScanStatus.ACCESS_DENIED);
+        AntSupportSnapshot emptyInventory = snapshot.withService(AntSupportSnapshot.ServiceState.NO_ADAPTER,
+                Collections.<AntAdapterSnapshot>emptyList(), null);
+        assertEquals(AntReadiness.UNKNOWN_ERROR, AntReadinessEvaluator.evaluate(emptyInventory).readiness);
+
+        AntSupportSnapshot verified = emptyInventory.withFirmware(emptyInventory.firmware.withUsb(
+                Collections.singletonMap("stick", "AJK2.05RAF"), false));
+        assertEquals(UsbInspector.ScanStatus.ACCESS_DENIED, verified.usbScanStatus);
+        assertEquals(AntReadiness.VERIFIED_EXTERNAL_USB, AntReadinessEvaluator.evaluate(verified).readiness);
+        AntSupportSnapshot builtIn = emptyInventory.withService(AntSupportSnapshot.ServiceState.AVAILABLE,
+                Collections.singletonList(new AntAdapterSnapshot(AntAdapterSnapshot.Kind.BUILT_IN, "1", "radio")),
+                null);
+        assertEquals(AntReadiness.READY_BUILT_IN, AntReadinessEvaluator.evaluate(builtIn).readiness);
+    }
+
+    private static AntSupportSnapshot usbProbeResult(UsbInspector.HostSupport host,
+                                                     UsbInspector.ScanStatus scanStatus) {
+        return new AntSupportSnapshot(AntSupportSnapshot.ProbeStatus.COMPLETE, false, host, false,
+                installed(), installed(), installed(), installed(),
+                new PermissionState(PermissionState.Kind.GRANTED, PERMISSION),
+                AntSupportSnapshot.ServiceState.NOT_QUERIED, Collections.<AntAdapterSnapshot>emptyList(),
+                Collections.<UsbDeviceSnapshot>emptyList(), scanStatus, Collections.<String>emptyList());
+    }
+
     private static PackageState installed() {
         return new PackageState("package", PackageState.Kind.INSTALLED_ENABLED, "1", 50000, null);
     }
@@ -179,9 +231,11 @@ public class AntReadinessEvaluatorTest {
     private static AntSupportSnapshot snapshot(boolean builtIn, boolean usbHost, PackageState radio,
                                                PackageState usb, PermissionState.Kind permission,
                                                AntSupportSnapshot.ServiceState service,
-                                               java.util.List<AntAdapterSnapshot> adapters) {
-        return new AntSupportSnapshot(AntSupportSnapshot.ProbeStatus.COMPLETE, builtIn, usbHost, true,
+                                               List<AntAdapterSnapshot> adapters) {
+        return new AntSupportSnapshot(AntSupportSnapshot.ProbeStatus.COMPLETE, builtIn,
+                usbHost ? UsbInspector.HostSupport.SUPPORTED : UsbInspector.HostSupport.UNSUPPORTED, true,
                 radio, usb, installed(), installed(), new PermissionState(permission, PERMISSION), service,
-                adapters, Collections.<UsbDeviceSnapshot>emptyList(), Collections.<String>emptyList());
+                adapters, Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.COMPLETE,
+                Collections.<String>emptyList());
     }
 }

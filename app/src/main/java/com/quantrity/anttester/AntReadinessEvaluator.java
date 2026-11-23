@@ -12,7 +12,7 @@ final class AntReadinessEvaluator {
             if (snapshot.hasAdapter(AntAdapterSnapshot.Kind.BUILT_IN)) {
                 return new AntReadinessResult(AntReadiness.READY_BUILT_IN, "Built-in ANT adapter ready");
             }
-            if (snapshot.usbHostSupported && snapshot.hasAdapter(AntAdapterSnapshot.Kind.EXTERNAL)
+            if (snapshot.maySupportUsbHost() && snapshot.hasAdapter(AntAdapterSnapshot.Kind.EXTERNAL)
                     && (installed(snapshot.usbService) || snapshot.antAddOnSupported)) {
                 return new AntReadinessResult(AntReadiness.READY_EXTERNAL_USB, "External ANT adapter ready");
             }
@@ -62,8 +62,13 @@ final class AntReadinessEvaluator {
             return new AntReadinessResult(AntReadiness.UNKNOWN_ERROR,
                     "ANT Radio Service could not be queried");
         }
-        if (!snapshot.builtInFeatureDeclared && !snapshot.usbHostSupported && snapshot.adapters.isEmpty()) {
-            return new AntReadinessResult(AntReadiness.UNSUPPORTED, "No ANT hardware route detected");
+        if (!snapshot.builtInFeatureDeclared && snapshot.adapters.isEmpty()) {
+            if (!snapshot.maySupportUsbHost()) {
+                return new AntReadinessResult(AntReadiness.UNSUPPORTED, "No ANT hardware route detected");
+            }
+            if (snapshot.usbHostSupport == UsbInspector.HostSupport.UNKNOWN) {
+                return new AntReadinessResult(AntReadiness.UNKNOWN_ERROR, "Could not verify USB host support");
+            }
         }
         if (snapshot.radioService == null || snapshot.radioService.kind == PackageState.Kind.MISSING
                 || snapshot.radioService.kind == PackageState.Kind.NOT_VISIBLE
@@ -73,12 +78,15 @@ final class AntReadinessEvaluator {
             return new AntReadinessResult(AntReadiness.SETUP_REQUIRED_SERVICE,
                     "Install or enable ANT Radio Service");
         }
-        if (snapshot.usbHostSupported && snapshot.hasAdapter(AntAdapterSnapshot.Kind.EXTERNAL)) {
+        if (snapshot.maySupportUsbHost() && snapshot.hasAdapter(AntAdapterSnapshot.Kind.EXTERNAL)) {
             return new AntReadinessResult(AntReadiness.SETUP_REQUIRED_SERVICE, "Install ANT USB Service");
         }
         if (snapshot.serviceState == AntSupportSnapshot.ServiceState.NO_ADAPTER
                 || snapshot.serviceState == AntSupportSnapshot.ServiceState.NOT_QUERIED
                 || snapshot.adapters.isEmpty()) {
+            if (snapshot.usbScanStatus.failed()) {
+                return new AntReadinessResult(AntReadiness.UNKNOWN_ERROR, "Could not verify attached USB devices");
+            }
             return new AntReadinessResult(AntReadiness.SETUP_REQUIRED_ADAPTER,
                     "Connect a compatible ANT adapter");
         }
@@ -86,7 +94,7 @@ final class AntReadinessEvaluator {
     }
 
     private static boolean hasQueryError(AntSupportSnapshot snapshot) {
-        return packageError(snapshot.radioService) || snapshot.usbHostSupported && packageError(snapshot.usbService);
+        return packageError(snapshot.radioService) || snapshot.maySupportUsbHost() && packageError(snapshot.usbService);
     }
 
     private static boolean packageError(PackageState state) {

@@ -90,6 +90,7 @@ public class MainActivity extends Activity {
     private ImageView antPluginsIv;
     private TextView usbDevicesTv1;
     private TextView usbDevicesTv2;
+    private TextView usbScanStatusTv;
     private int statusErrorColor;
     private int statusSuccessColor;
     private int statusWarningColor;
@@ -245,6 +246,7 @@ public class MainActivity extends Activity {
         antPluginsIv = findViewById(R.id.ant_plugins_iv);
         usbDevicesTv1 = findViewById(R.id.usb_devices_tv1);
         usbDevicesTv2 = findViewById(R.id.usb_devices_tv2);
+        usbScanStatusTv = findViewById(R.id.usb_scan_status_tv);
 
         builtinAntDetectedIv.setColorFilter(statusErrorColor, PorterDuff.Mode.SRC_IN);
         antRadioServiceLockIv.setColorFilter(statusErrorColor, PorterDuff.Mode.SRC_IN);
@@ -324,24 +326,23 @@ public class MainActivity extends Activity {
     private void collectLocalFacts(final long generation, final boolean requestUsbAccess) {
         boolean builtin = false;
         boolean addon = false;
-        boolean usbHost = false;
         ArrayList<String> issues = new ArrayList<String>();
         try { builtin = AntSupportChecker.hasAntFeature(getApplicationContext()); }
         catch (RuntimeException e) { issues.add("Built-in ANT probe failed"); }
         try { addon = AntSupportChecker.hasAntAddOn(getApplicationContext()); }
         catch (RuntimeException e) { issues.add("ANT add-on probe failed"); }
-        usbHost = usbInspector.hasHostSupport();
+        UsbInspector.HostSupport usbHost = usbInspector.inspectHostSupport();
         PackageState radio = packageInspector.inspect(AntPackages.RADIO_SERVICE);
         PackageState usb = packageInspector.inspect(AntPackages.USB_SERVICE);
         PackageState plugins = packageInspector.inspect(AntPackages.PLUGINS_SERVICE);
         PackageState hal = inspectHalService();
         PermissionState permission = packageInspector.inspectAntPermission();
-        final UsbInspector.Scan usbScan = usbInspector.inspectDevices();
+        final UsbInspector.Scan<UsbDevice> usbScan = usbInspector.inspectDevices(usbHost);
         AntSupportSnapshot.ServiceState serviceState = serviceStateForPackage(radio);
         final AntSupportSnapshot snapshot = new AntSupportSnapshot(
                 issues.isEmpty() ? AntSupportSnapshot.ProbeStatus.COMPLETE : AntSupportSnapshot.ProbeStatus.UNKNOWN_ERROR,
                 builtin, usbHost, addon, radio, usb, plugins, hal, permission, serviceState,
-                Collections.<AntAdapterSnapshot>emptyList(), usbScan.devices, issues);
+                Collections.<AntAdapterSnapshot>emptyList(), usbScan.devices, usbScan.status, issues);
         mainHandler.post(new Runnable() {
             @Override public void run() { onLocalFacts(generation, snapshot, usbScan, requestUsbAccess); }
         });
@@ -370,15 +371,13 @@ public class MainActivity extends Activity {
         return AntSupportSnapshot.ServiceState.NOT_QUERIED;
     }
 
-    private void onLocalFacts(long generation, AntSupportSnapshot snapshot, UsbInspector.Scan usbScan,
+    private void onLocalFacts(long generation, AntSupportSnapshot snapshot, UsbInspector.Scan<UsbDevice> usbScan,
                               boolean requestUsbAccess) {
         if (!isCurrent(generation)) return;
-        boolean canQuery = snapshot.radioService != null && snapshot.radioService.isInstalledEnabled()
-                && snapshot.serviceState == AntSupportSnapshot.ServiceState.NOT_QUERIED
-                && (snapshot.builtInFeatureDeclared || snapshot.usbHostSupported);
+        boolean canQuery = snapshot.canQueryRadioService();
         activeSnapshot = canQuery ? snapshot.withService(AntSupportSnapshot.ServiceState.QUERYING,
                 snapshot.adapters, null) : snapshot;
-        startBuiltInFirmwareProbe(generation, !usbScan.devices.isEmpty());
+        startBuiltInFirmwareProbe(generation);
         if (Build.VERSION.SDK_INT >= 12 && usbScan.manager != null) {
             startUsbFirmwareProbe(generation, usbScan, requestUsbAccess);
         }
@@ -387,8 +386,8 @@ public class MainActivity extends Activity {
         finishRefresh(generation);
     }
 
-    private void startBuiltInFirmwareProbe(final long generation, boolean usbDevicesPresent) {
-        boolean legacy = activeSnapshot.allowsLegacyBuiltInProbe(Build.VERSION.SDK_INT, usbDevicesPresent);
+    private void startBuiltInFirmwareProbe(final long generation) {
+        boolean legacy = activeSnapshot.allowsLegacyBuiltInProbe(Build.VERSION.SDK_INT);
         if (!legacy && !activeSnapshot.allowsDirectBuiltInProbe()) return;
         ComponentName service = legacy ? LegacyAntFirmwareQuery.findService(this)
                 : BuiltInAntFirmwareProbe.findHalService(this);
@@ -417,7 +416,7 @@ public class MainActivity extends Activity {
     }
 
     @TargetApi(12)
-    private void startUsbFirmwareProbe(final long generation, final UsbInspector.Scan scan,
+    private void startUsbFirmwareProbe(final long generation, final UsbInspector.Scan<UsbDevice> scan,
                                        boolean requestUsbAccess) {
         final Map<String, String> versions = new TreeMap<String, String>();
         final Map<String, UsbDevice> readable = new TreeMap<String, UsbDevice>();
@@ -657,12 +656,18 @@ public class MainActivity extends Activity {
         boolean checking = snapshot.probeStatus == AntSupportSnapshot.ProbeStatus.CHECKING;
         boolean builtIn = snapshot.hasBuiltInAnt();
         setBooleanStatus(builtinAntDetectedTv, checking ? null : builtIn);
-        setBooleanStatus(usbHostSupportTv, checking ? null : snapshot.usbHostSupported);
+        boolean usbHostDeclared = snapshot.usbHostSupport == UsbInspector.HostSupport.SUPPORTED;
+        if (!checking && snapshot.usbHostSupport == UsbInspector.HostSupport.UNKNOWN) {
+            usbHostSupportTv.setText(R.string.usb_host_support_unknown);
+            usbHostSupportTv.setTextColor(statusWarningColor);
+        } else {
+            setBooleanStatus(usbHostSupportTv, checking ? null : usbHostDeclared);
+        }
         setRowVisibility(builtinFirmwareRow, builtinFirmwareDivider, builtIn);
         setRowVisibility(antHalServiceRow, antHalServiceDivider, builtIn
                 || snapshot.halService != null && snapshot.halService.isInstalled());
-        addonAdapterSupportRow.setVisibility(snapshot.usbHostSupported ? View.VISIBLE : View.GONE);
-        addonAdapterSupportDivider.setVisibility(snapshot.usbHostSupported ? View.VISIBLE : View.GONE);
+        boolean showUsbRows = usbHostDeclared || !snapshot.usbDevices.isEmpty();
+        setRowVisibility(addonAdapterSupportRow, addonAdapterSupportDivider, showUsbRows);
         setBooleanStatus(addonAdapterSupportTv, checking ? null
                 : snapshot.usbService != null && snapshot.usbService.isInstalled());
         setPackageAction(addonAdapterSupportIv, snapshot.usbService);
@@ -670,7 +675,13 @@ public class MainActivity extends Activity {
         setPackageStatus(antUsbServiceTv, antUsbServiceIv, snapshot.usbService);
         setPackageStatus(antPluginsTv, antPluginsIv, snapshot.pluginsService);
         setPackageStatus(antHalServiceTv, null, snapshot.halService);
-        setRowVisibility(antUsbServiceRow, antUsbServiceDivider, snapshot.usbHostSupported);
+        setRowVisibility(antUsbServiceRow, antUsbServiceDivider, showUsbRows);
+        boolean showScanIssue = !checking && snapshot.usbScanStatus.failed();
+        usbScanStatusTv.setVisibility(showScanIssue ? View.VISIBLE : View.GONE);
+        if (showScanIssue) {
+            usbScanStatusTv.setText(snapshot.usbScanStatus == UsbInspector.ScanStatus.ACCESS_DENIED
+                    ? R.string.usb_scan_access_denied : R.string.usb_scan_failed);
+        }
         renderAdapters(snapshot);
         renderUsbDevices(snapshot.usbDevices);
         int permissionVisibility = snapshot.hasAntPermissionWarning() ? View.VISIBLE : View.INVISIBLE;

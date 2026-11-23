@@ -400,6 +400,13 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/usb_scan_status_tv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/usb_devices_tv1"
             style="@style/TextAppearance.AntTester.SectionHeader"
             android:layout_width="wrap_content"

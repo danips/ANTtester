@@ -12,7 +12,8 @@ final class AntSupportSnapshot {
 
     final ProbeStatus probeStatus;
     final boolean builtInFeatureDeclared;
-    final boolean usbHostSupported;
+    final UsbInspector.HostSupport usbHostSupport;
+    final UsbInspector.ScanStatus usbScanStatus;
     final boolean antAddOnSupported;
     final PackageState radioService;
     final PackageState usbService;
@@ -25,24 +26,27 @@ final class AntSupportSnapshot {
     final List<String> issues;
     final AntFirmwareFacts firmware;
 
-    AntSupportSnapshot(ProbeStatus probeStatus, boolean builtInFeatureDeclared, boolean usbHostSupported,
+    AntSupportSnapshot(ProbeStatus probeStatus, boolean builtInFeatureDeclared, UsbInspector.HostSupport usbHostSupport,
                        boolean antAddOnSupported, PackageState radioService, PackageState usbService,
                        PackageState pluginsService, PackageState halService, PermissionState antPermission,
                        ServiceState serviceState, List<AntAdapterSnapshot> adapters,
-                       List<UsbDeviceSnapshot> usbDevices, List<String> issues) {
-        this(probeStatus, builtInFeatureDeclared, usbHostSupported, antAddOnSupported, radioService,
+                       List<UsbDeviceSnapshot> usbDevices, UsbInspector.ScanStatus usbScanStatus, List<String> issues) {
+        this(probeStatus, builtInFeatureDeclared, usbHostSupport, antAddOnSupported, radioService,
                 usbService, pluginsService, halService, antPermission, serviceState, adapters,
-                usbDevices, issues, AntFirmwareFacts.empty());
+                usbDevices, usbScanStatus, issues, AntFirmwareFacts.empty());
     }
 
-    private AntSupportSnapshot(ProbeStatus probeStatus, boolean builtInFeatureDeclared, boolean usbHostSupported,
+    private AntSupportSnapshot(ProbeStatus probeStatus, boolean builtInFeatureDeclared,
+                               UsbInspector.HostSupport usbHostSupport,
                                boolean antAddOnSupported, PackageState radioService, PackageState usbService,
                                PackageState pluginsService, PackageState halService, PermissionState antPermission,
                                ServiceState serviceState, List<AntAdapterSnapshot> adapters,
-                               List<UsbDeviceSnapshot> usbDevices, List<String> issues, AntFirmwareFacts firmware) {
+                               List<UsbDeviceSnapshot> usbDevices, UsbInspector.ScanStatus usbScanStatus,
+                               List<String> issues, AntFirmwareFacts firmware) {
         this.probeStatus = probeStatus;
         this.builtInFeatureDeclared = builtInFeatureDeclared;
-        this.usbHostSupported = usbHostSupported;
+        this.usbHostSupport = usbHostSupport;
+        this.usbScanStatus = usbScanStatus;
         this.antAddOnSupported = antAddOnSupported;
         this.radioService = radioService;
         this.usbService = usbService;
@@ -57,24 +61,36 @@ final class AntSupportSnapshot {
     }
 
     static AntSupportSnapshot checking() {
-        return new AntSupportSnapshot(ProbeStatus.CHECKING, false, false, false, null, null, null, null,
+        return new AntSupportSnapshot(ProbeStatus.CHECKING, false, UsbInspector.HostSupport.UNKNOWN,
+                false, null, null, null, null,
                 new PermissionState(PermissionState.Kind.NOT_DECLARED, "com.dsi.ant.permission.ANT"),
                 ServiceState.NOT_QUERIED, Collections.<AntAdapterSnapshot>emptyList(),
-                Collections.<UsbDeviceSnapshot>emptyList(), Collections.<String>emptyList());
+                Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.UNAVAILABLE,
+                Collections.<String>emptyList());
     }
 
     AntSupportSnapshot withService(ServiceState state, List<AntAdapterSnapshot> adapterResults, String issue) {
         ArrayList<String> nextIssues = new ArrayList<String>(issues);
         if (issue != null) nextIssues.add(issue);
-        return new AntSupportSnapshot(probeStatus, builtInFeatureDeclared, usbHostSupported, antAddOnSupported,
+        return new AntSupportSnapshot(probeStatus, builtInFeatureDeclared, usbHostSupport, antAddOnSupported,
                 radioService, usbService, pluginsService, halService, antPermission, state, adapterResults,
-                usbDevices, nextIssues, firmware);
+                usbDevices, usbScanStatus, nextIssues, firmware);
     }
 
     AntSupportSnapshot withFirmware(AntFirmwareFacts readings) {
-        return new AntSupportSnapshot(probeStatus, builtInFeatureDeclared, usbHostSupported, antAddOnSupported,
+        return new AntSupportSnapshot(probeStatus, builtInFeatureDeclared, usbHostSupport, antAddOnSupported,
                 radioService, usbService, pluginsService, halService, antPermission, serviceState, adapters,
-                usbDevices, issues, readings);
+                usbDevices, usbScanStatus, issues, readings);
+    }
+
+    boolean canQueryRadioService() {
+        return radioService != null && radioService.isInstalledEnabled()
+                && serviceState == ServiceState.NOT_QUERIED
+                && (builtInFeatureDeclared || maySupportUsbHost());
+    }
+
+    boolean maySupportUsbHost() {
+        return usbHostSupport != UsbInspector.HostSupport.UNSUPPORTED || !usbDevices.isEmpty();
     }
 
     boolean hasAdapter(AntAdapterSnapshot.Kind kind) {
@@ -101,9 +117,10 @@ final class AntSupportSnapshot {
                 || radioService.kind == PackageState.Kind.INSTALLED_DISABLED);
     }
 
-    boolean allowsLegacyBuiltInProbe(int sdkVersion, boolean usbDevicesPresent) {
+    boolean allowsLegacyBuiltInProbe(int sdkVersion) {
         // The legacy interface does not identify which adapter answered the version query.
-        return sdkVersion < 23 && builtInFeatureDeclared && !usbDevicesPresent && !antAddOnSupported
+        return sdkVersion < 23 && builtInFeatureDeclared && !usbScanStatus.failed()
+                && usbDevices.isEmpty() && !antAddOnSupported
                 && radioService != null && radioService.kind == PackageState.Kind.VERSION_TOO_OLD;
     }
 

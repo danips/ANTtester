@@ -36,10 +36,11 @@ public class AntServiceStateTest {
         PackageState installed = new PackageState("radio", PackageState.Kind.INSTALLED_ENABLED,
                 "1", 50000, null);
         AntSupportSnapshot snapshot = new AntSupportSnapshot(AntSupportSnapshot.ProbeStatus.COMPLETE,
-                true, false, false, installed, installed, installed, installed,
+                true, UsbInspector.HostSupport.UNSUPPORTED, false, installed, installed, installed, installed,
                 new PermissionState(PermissionState.Kind.GRANTED, PermissionInspector.ANT_HARDWARE_PERMISSION),
                 serviceState, Collections.<AntAdapterSnapshot>emptyList(),
-                Collections.<UsbDeviceSnapshot>emptyList(), Collections.<String>emptyList());
+                Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.COMPLETE,
+                Collections.<String>emptyList());
         return AntReadinessEvaluator.evaluate(snapshot);
     }
 }
