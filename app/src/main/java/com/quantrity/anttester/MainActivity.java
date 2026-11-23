@@ -133,16 +133,24 @@ public class MainActivity extends Activity {
         final long generation;
         AntService service;
         Future<?> queryFuture;
-        int retryAttempts;
-        Runnable retryRunnable;
-        Runnable timeoutRunnable;
+        final RadioSession session = new RadioSession(new RadioSession.Scheduler() {
+            @Override public void postDelayed(Runnable task, long delayMillis) {
+                mainHandler.postDelayed(task, delayMillis);
+            }
+            @Override public void remove(Runnable task) { mainHandler.removeCallbacks(task); }
+        }, new RadioSession.Listener() {
+            @Override public void query() { queryAdapters(RadioConnection.this); }
+            @Override public void timedOut() {
+                if (isActive()) {
+                    applyServiceResult(generation, AntSupportSnapshot.ServiceState.TIMED_OUT,
+                            Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service query timed out");
+                }
+            }
+        }, MAX_TRANSIENT_SERVICE_RETRIES, SERVICE_RETRY_DELAY_MS);
 
         void cleanup() {
-            if (retryRunnable != null) mainHandler.removeCallbacks(retryRunnable);
-            if (timeoutRunnable != null) mainHandler.removeCallbacks(timeoutRunnable);
+            session.close();
             if (queryFuture != null) queryFuture.cancel(true);
-            retryRunnable = null;
-            timeoutRunnable = null;
             queryFuture = null;
             service = null;
             try {
@@ -484,15 +492,7 @@ public class MainActivity extends Activity {
                 applyServiceResult(generation, AntSupportSnapshot.ServiceState.BIND_FAILED,
                         Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service rejected binding");
             } else {
-                connection.timeoutRunnable = new Runnable() {
-                    @Override public void run() {
-                        if (connection.isActive()) {
-                            applyServiceResult(generation, AntSupportSnapshot.ServiceState.TIMED_OUT,
-                                    Collections.<AntAdapterSnapshot>emptyList(), "ANT Radio Service query timed out");
-                        }
-                    }
-                };
-                mainHandler.postDelayed(connection.timeoutRunnable, SERVICE_QUERY_TIMEOUT_MS);
+                connection.session.start(SERVICE_QUERY_TIMEOUT_MS);
             }
         } catch (SecurityException e) {
             Log.w(TAG, "ANT service bind denied, generation=" + generation, e);
@@ -574,15 +574,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean scheduleServiceRetry(final RadioConnection connection) {
-        if (connection.retryAttempts++ >= MAX_TRANSIENT_SERVICE_RETRIES - 1 || connection.service == null) {
-            return false;
-        }
-        if (connection.retryRunnable != null) mainHandler.removeCallbacks(connection.retryRunnable);
-        connection.retryRunnable = new Runnable() {
-            @Override public void run() { queryAdapters(connection); }
-        };
-        mainHandler.postDelayed(connection.retryRunnable, SERVICE_RETRY_DELAY_MS);
-        return true;
+        return connection.service != null && connection.session.retry();
     }
 
     private void applyServiceResult(long generation, AntSupportSnapshot.ServiceState state,
