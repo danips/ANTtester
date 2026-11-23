@@ -488,7 +488,7 @@ public class MainActivity extends Activity {
         }
         unknownAdaptersRow.setVisibility(unknown.isEmpty() ? View.GONE : View.VISIBLE);
         unknownAdaptersTv.setText(joinFirmware(unknown));
-        builtinAntDetectedIv.setVisibility(View.INVISIBLE);
+        builtinAntDetectedIv.setVisibility(View.GONE);
         DiagnosticAction firmwareAction = null;
         PackageState radio = snapshot.radioPackageStatus();
         builtinFirmwareTv.setTextColor(statusWarningColor);
@@ -611,7 +611,7 @@ public class MainActivity extends Activity {
     }
 
     private void setStatusAction(ImageView icon, DiagnosticAction action) {
-        icon.setVisibility(action == null ? View.INVISIBLE : View.VISIBLE);
+        icon.setVisibility(action == null ? View.GONE : View.VISIBLE);
         icon.setContentDescription(action == null ? null : actionLabel(action));
         bindAction(icon, action);
         if (action != null) {
@@ -718,7 +718,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Keeps content clear of mandatory edge-to-edge system bars on Android 15+. */
+    /** Keeps the scrolling viewport clear of system bars and cutouts on Android 15+. */
     @SuppressLint("UseRequiresApi")
     @TargetApi(35)
     private static class Api35Insets {
@@ -729,9 +729,10 @@ public class MainActivity extends Activity {
             final int initialBottom = content.getPaddingBottom();
             content.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
                 @Override public WindowInsets onApplyWindowInsets(View view, WindowInsets insets) {
-                    Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-                    view.setPadding(initialLeft + bars.left, initialTop + bars.top,
-                            initialRight + bars.right, initialBottom + bars.bottom);
+                    Insets safeArea = insets.getInsets(
+                            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    view.setPadding(initialLeft + safeArea.left, initialTop + safeArea.top,
+                            initialRight + safeArea.right, initialBottom + safeArea.bottom);
                     return insets;
                 }
             });

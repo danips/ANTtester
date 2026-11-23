@@ -28,7 +28,9 @@
         <item name="android:minHeight">64dp</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingTop">8dp</item>
         <item name="android:paddingRight">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
     </style>
 
     <style name="Widget.AntTester.Divider">
@@ -54,12 +56,6 @@
         <item name="android:layout_height">48dp</item>
         <item name="android:background">@drawable/bg_hero_action</item>
         <item name="android:padding">12dp</item>
-    </style>
-
-    <!-- Keeps status values aligned when a row has fewer action icons. -->
-    <style name="Widget.AntTester.ActionArea">
-        <item name="android:layout_width">@dimen/status_action_area_width</item>
-        <item name="android:layout_height">48dp</item>
     </style>
 
     <style name="TextAppearance.AntTester.HeroOverline">

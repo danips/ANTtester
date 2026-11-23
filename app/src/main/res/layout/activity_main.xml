@@ -57,14 +57,6 @@
                         android:text="@string/ant_status" />
                 </LinearLayout>
 
-                <ImageView
-                    android:id="@+id/ant_capable_iv"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:contentDescription="@null"
-                    android:padding="4dp"
-                    android:src="@drawable/ic_nok_red_36dp" />
-
                 <ImageButton
                     android:id="@+id/refresh_button"
                     style="@style/Widget.AntTester.HeroActionIcon"
@@ -74,13 +66,29 @@
                     android:src="@drawable/ic_update_white_24dp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/readiness_tv"
-                style="@style/TextAppearance.AntTester.HeroOverline"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="@string/checking" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/readiness_tv"
+                    style="@style/TextAppearance.AntTester.HeroOverline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/checking" />
+
+                <ImageView
+                    android:id="@+id/ant_capable_iv"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="@null"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_nok_red_36dp" />
+            </LinearLayout>
 
             <Button
                 android:id="@+id/readiness_action"
@@ -98,16 +106,15 @@
             android:layout_marginTop="16dp"
             android:orientation="vertical">
 
-            <LinearLayout
+            <com.quantrity.anttester.StatusRow
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
                 <TextView
                     style="@style/TextAppearance.AntTester.RowLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="@string/built_in_ant_detected" />
 
                 <TextView
@@ -117,19 +124,24 @@
                     android:layout_height="wrap_content"
                     android:text="@string/no" />
 
-                <ImageButton
-                    android:id="@+id/builtin_ant_detected_iv"
-                    style="@style/Widget.AntTester.DiagnosticActionIcon"
-                    android:contentDescription="@string/firmware_unreadable"
-                    android:src="@drawable/ic_error_red_24dp"
-                    android:visibility="invisible" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:orientation="horizontal">
 
-                <View style="@style/Widget.AntTester.ActionIcon" />
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/builtin_ant_detected_iv"
+                        style="@style/Widget.AntTester.DiagnosticActionIcon"
+                        android:contentDescription="@string/firmware_unreadable"
+                        android:src="@drawable/ic_error_red_24dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.quantrity.anttester.StatusRow>
 
             <View style="@style/Widget.AntTester.Divider" />
 
-            <com.quantrity.anttester.AdapterStatusRow
+            <com.quantrity.anttester.StatusRow
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -146,12 +158,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:paddingLeft="4dp"
-                    android:paddingRight="@dimen/status_action_area_width"
                     android:text="@string/not_available" />
-            </com.quantrity.anttester.AdapterStatusRow>
+            </com.quantrity.anttester.StatusRow>
 
-            <com.quantrity.anttester.AdapterStatusRow
+            <com.quantrity.anttester.StatusRow
                 android:id="@+id/unknown_adapters_row"
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
@@ -170,21 +180,18 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:paddingLeft="4dp"
-                    android:paddingRight="@dimen/status_action_area_width"
                     android:textColor="@color/status_warning" />
-            </com.quantrity.anttester.AdapterStatusRow>
+            </com.quantrity.anttester.StatusRow>
 
-            <LinearLayout
+            <com.quantrity.anttester.StatusRow
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
                 <TextView
                     style="@style/TextAppearance.AntTester.RowLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="@string/usb_on_the_go_support" />
 
                 <TextView
@@ -193,15 +200,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/no" />
-
-                <View style="@style/Widget.AntTester.ActionArea" />
-            </LinearLayout>
+            </com.quantrity.anttester.StatusRow>
 
             <View
                 android:id="@+id/addon_adapter_support_divider"
                 style="@style/Widget.AntTester.Divider" />
 
-            <LinearLayout
+            <com.quantrity.anttester.StatusRow
                 android:id="@+id/addon_adapter_support_row"
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
@@ -210,9 +215,8 @@
                 <TextView
                     android:id="@+id/addon_adapter_support_label_tv"
                     style="@style/TextAppearance.AntTester.RowLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="@string/ant_usb_service_installed" />
 
                 <TextView
@@ -222,14 +226,19 @@
                     android:layout_height="wrap_content"
                     android:text="@string/no" />
 
-                <ImageButton
-                    android:id="@+id/addon_adapter_support_iv"
-                    style="@style/Widget.AntTester.DiagnosticActionIcon"
-                    android:contentDescription="@string/ant_usb_service"
-                    android:src="@drawable/ic_file_download_black_24dp" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:orientation="horizontal">
 
-                <View style="@style/Widget.AntTester.ActionIcon" />
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/addon_adapter_support_iv"
+                        style="@style/Widget.AntTester.DiagnosticActionIcon"
+                        android:contentDescription="@string/ant_usb_service"
+                        android:src="@drawable/ic_file_download_black_24dp" />
+                </LinearLayout>
+            </com.quantrity.anttester.StatusRow>
         </LinearLayout>
 
         <TextView
@@ -248,7 +257,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <LinearLayout
+            <com.quantrity.anttester.StatusRow
                 android:id="@+id/builtin_firmware_row"
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
@@ -256,9 +265,8 @@
 
                 <TextView
                     style="@style/TextAppearance.AntTester.RowLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="@string/built_in_firmware" />
 
                 <TextView
@@ -268,25 +276,32 @@
                     android:layout_height="wrap_content"
                     android:text="@string/no" />
 
-                <ImageButton
-                    android:id="@+id/builtin_firmware_iv"
-                    style="@style/Widget.AntTester.DiagnosticActionIcon"
-                    android:contentDescription="@string/ant_radio_service"
-                    android:src="@drawable/ic_file_download_black_24dp" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:orientation="horizontal">
 
-                <ImageButton
-                    android:id="@+id/ant_radio_service_lock_iv"
-                    style="@style/Widget.AntTester.DiagnosticActionIcon"
-                    android:contentDescription="@string/use_ant_hardware_permission"
-                    android:src="@drawable/ic_lock_red_24dp"
-                    android:visibility="invisible" />
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/builtin_firmware_iv"
+                        style="@style/Widget.AntTester.DiagnosticActionIcon"
+                        android:contentDescription="@string/ant_radio_service"
+                        android:src="@drawable/ic_file_download_black_24dp" />
+
+                    <ImageButton
+                        android:id="@+id/ant_radio_service_lock_iv"
+                        style="@style/Widget.AntTester.DiagnosticActionIcon"
+                        android:contentDescription="@string/use_ant_hardware_permission"
+                        android:src="@drawable/ic_lock_red_24dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.quantrity.anttester.StatusRow>
 
             <View
                 android:id="@+id/builtin_firmware_divider"
                 style="@style/Widget.AntTester.Divider" />
 
-            <LinearLayout
+            <com.quantrity.anttester.StatusRow
                 android:id="@+id/ant_hal_service_row"
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
@@ -294,9 +309,8 @@
 
                 <TextView
                     style="@style/TextAppearance.AntTester.RowLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="@string/ant_hal_service" />
 
                 <TextView
@@ -305,24 +319,21 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/not_found" />
-
-                <View style="@style/Widget.AntTester.ActionArea" />
-            </LinearLayout>
+            </com.quantrity.anttester.StatusRow>
 
             <View
                 android:id="@+id/ant_hal_service_divider"
                 style="@style/Widget.AntTester.Divider" />
 
-            <LinearLayout
+            <com.quantrity.anttester.StatusRow
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
                 <TextView
                     style="@style/TextAppearance.AntTester.RowLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="@string/ant_radio_service" />
 
                 <TextView
@@ -332,25 +343,32 @@
                     android:layout_height="wrap_content"
                     android:text="@string/not_found" />
 
-                <ImageButton
-                    android:id="@+id/ant_radio_service_iv"
-                    style="@style/Widget.AntTester.DiagnosticActionIcon"
-                    android:contentDescription="@string/ant_radio_service"
-                    android:src="@drawable/ic_file_download_black_24dp" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:orientation="horizontal">
 
-                <ImageButton
-                    android:id="@+id/ant_radio_service_lock2_iv"
-                    style="@style/Widget.AntTester.DiagnosticActionIcon"
-                    android:contentDescription="@string/use_ant_hardware_permission"
-                    android:src="@drawable/ic_lock_red_24dp"
-                    android:visibility="invisible" />
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/ant_radio_service_iv"
+                        style="@style/Widget.AntTester.DiagnosticActionIcon"
+                        android:contentDescription="@string/ant_radio_service"
+                        android:src="@drawable/ic_file_download_black_24dp" />
+
+                    <ImageButton
+                        android:id="@+id/ant_radio_service_lock2_iv"
+                        style="@style/Widget.AntTester.DiagnosticActionIcon"
+                        android:contentDescription="@string/use_ant_hardware_permission"
+                        android:src="@drawable/ic_lock_red_24dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.quantrity.anttester.StatusRow>
 
             <View
                 android:id="@+id/ant_usb_service_divider"
                 style="@style/Widget.AntTester.Divider" />
 
-            <LinearLayout
+            <com.quantrity.anttester.StatusRow
                 android:id="@+id/ant_usb_service_tr"
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
@@ -358,9 +376,8 @@
 
                 <TextView
                     style="@style/TextAppearance.AntTester.RowLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="@string/ant_usb_service" />
 
                 <TextView
@@ -370,27 +387,31 @@
                     android:layout_height="wrap_content"
                     android:text="@string/not_found" />
 
-                <ImageButton
-                    android:id="@+id/ant_usb_service_iv"
-                    style="@style/Widget.AntTester.DiagnosticActionIcon"
-                    android:contentDescription="@string/ant_usb_service"
-                    android:src="@drawable/ic_file_download_black_24dp" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:orientation="horizontal">
 
-                <View style="@style/Widget.AntTester.ActionIcon" />
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/ant_usb_service_iv"
+                        style="@style/Widget.AntTester.DiagnosticActionIcon"
+                        android:contentDescription="@string/ant_usb_service"
+                        android:src="@drawable/ic_file_download_black_24dp" />
+                </LinearLayout>
+            </com.quantrity.anttester.StatusRow>
 
             <View style="@style/Widget.AntTester.Divider" />
 
-            <LinearLayout
+            <com.quantrity.anttester.StatusRow
                 style="@style/Widget.AntTester.StatusRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
                 <TextView
                     style="@style/TextAppearance.AntTester.RowLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="@string/ant_plugins" />
 
                 <TextView
@@ -400,14 +421,19 @@
                     android:layout_height="wrap_content"
                     android:text="@string/not_found" />
 
-                <ImageButton
-                    android:id="@+id/ant_plugins_iv"
-                    style="@style/Widget.AntTester.DiagnosticActionIcon"
-                    android:contentDescription="@string/ant_plugins"
-                    android:src="@drawable/ic_file_download_black_24dp" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:orientation="horizontal">
 
-                <View style="@style/Widget.AntTester.ActionIcon" />
-            </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/ant_plugins_iv"
+                        style="@style/Widget.AntTester.DiagnosticActionIcon"
+                        android:contentDescription="@string/ant_plugins"
+                        android:src="@drawable/ic_file_download_black_24dp" />
+                </LinearLayout>
+            </com.quantrity.anttester.StatusRow>
         </LinearLayout>
 
         <TextView
