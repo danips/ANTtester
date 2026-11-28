@@ -277,7 +277,7 @@ public class RadioSessionTest {
         }
 
         void bind() {
-            snapshot = snapshot.withService(QUERYING, Collections.<AntAdapterSnapshot>emptyList(), null);
+            snapshot = snapshot.withService(QUERYING, Collections.<AntAdapterSnapshot>emptyList());
             refresh.queryRadio(generation, binding);
             refresh.finish(generation, snapshot);
         }
@@ -316,7 +316,7 @@ public class RadioSessionTest {
         @Override public void onRadioResult(long generation, RadioSession.Result result) {
             assertEquals(this.generation, generation);
             results.add(result);
-            snapshot = snapshot.withService(result.state, result.adapters, result.issue);
+            snapshot = snapshot.withService(result.state, result.adapters);
             refresh.finish(generation, snapshot);
         }
     }

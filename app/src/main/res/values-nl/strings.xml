@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-	<string name="about_dialog_rate">Beoordeel</string>
-	<string name="about_dialog_text">U kunt uw steun laten zien door de app in Google Play te beoordelen of het te vertalen in uw eigen taal.</string>
-	<string name="about_dialog_translate">Help vertalen</string>
-	<string name="about_dialog_translators"><b>Vertaler:</b> Cirino Schrijver</string>
-	<string name="ant_capable">ANT Mogelijk</string>
+	<!-- Vertaler: Cirino Schrijver -->
 	<string name="ant_hal_service">ANT HAL Service:</string>
 	<string name="ant_plugins">ANT+ Plugins:</string>
 	<string name="ant_radio_service">ANT Radio Service:</string>
@@ -14,11 +10,8 @@
 	<string name="app_name">ANT Tester</string>
 	<string name="built_in_ant_detected">Ingebouwde ANT Gedetecteerd:</string>
 	<string name="built_in_firmware">Ingebouwde firmware:</string>
-	<string name="error_title">Fout</string>
-	<string name="menu_about">Over</string>
 	<string name="menu_test">ANT Ondersteunings test</string>
 	<string name="no">Nee</string>
-	<string name="no_service">Geen service</string>
 	<string name="not_available">N/A</string>
 	<string name="not_found">Niet gevonden</string>
 	<string name="requires_ars">ARS Vereist</string>

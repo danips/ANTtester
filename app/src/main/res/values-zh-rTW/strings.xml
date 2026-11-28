@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-	<string name="about_dialog_rate">給于評價</string>
-	<string name="about_dialog_text">您可以通過在Google Play中對應用進行評分或幫助將其翻譯成您自己的語言來顯示您的支持。</string>
-	<string name="about_dialog_translate">幫助翻譯</string>
-	<string name="about_dialog_translators"><b>翻譯：</b> Han,C</string>
-	<string name="ant_capable">有ANT功能</string>
+	<!-- 翻譯： Han,C -->
 	<string name="ant_hal_service">ANT HAL服務：</string>
 	<string name="ant_plugins">ANT+插件:</string>
 	<string name="ant_radio_service">ANT無線服務</string>
@@ -14,11 +10,8 @@
 	<string name="app_name">ANT測試程序</string>
 	<string name="built_in_ant_detected">偵測到內置ANT：</string>
 	<string name="built_in_firmware">內置固件硬體：</string>
-	<string name="error_title">錯誤</string>
-	<string name="menu_about">關於</string>
 	<string name="menu_test">支援測試ANT</string>
 	<string name="no">否</string>
-	<string name="no_service">沒有服務</string>
 	<string name="not_available">錯誤</string>
 	<string name="not_found">找不到</string>
 	<string name="requires_ars">需要ARS</string>

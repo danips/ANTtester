@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" xmlns:tools="http://schemas.android.com/tools">
-	<string name="about_dialog_rate">Rate</string>
-	<string name="about_dialog_text">You can show your support by rating the app in Google Play or help translating it into your own language.</string>
-	<string name="about_dialog_translate">Help translate</string>
-	<string name="about_dialog_translators"><b>Translator:</b> Daniel Piñeiro</string>
+	<!-- Translator: Daniel Piñeiro -->
 	<string name="allow_ant_access" tools:ignore="MissingTranslation">Allow ANT access</string>
-	<string name="ant_capable">ANT Capable</string>
 	<string name="ant_hal_service">ANT HAL service:</string>
 	<string name="ant_plugins">ANT+ Plugins:</string>
 	<string name="ant_radio_service">ANT Radio Service:</string>
@@ -14,21 +10,17 @@
 	<string name="ant_usb_service">ANT USB Service:</string>
 	<string name="ant_usb_service_installed">ANT USB Service installed:</string>
 	<string name="app_name">ANT Tester</string>
-	<string name="blocked_permission" tools:ignore="MissingTranslation">Blocked - allow ANT hardware permission</string>
 	<string name="built_in_ant_detected">Built-in ANT detected:</string>
 	<string name="built_in_firmware">Built-in firmware:</string>
 	<string name="checking" tools:ignore="MissingTranslation">Checking…</string>
 	<string name="detected_via_usb" tools:ignore="MissingTranslation">Detected via USB</string>
 	<string name="disabled" tools:ignore="MissingTranslation">Disabled</string>
 	<string name="enable_ars" tools:ignore="MissingTranslation">Enable ARS</string>
-	<string name="error_title">Error</string>
 	<string name="external_ant_adapters" tools:ignore="MissingTranslation">External ANT adapters:</string>
 	<string name="firmware_unknown" tools:ignore="MissingTranslation">Unknown</string>
 	<string name="firmware_unreadable" tools:ignore="MissingTranslation">Couldn’t read firmware</string>
-	<string name="menu_about">About</string>
 	<string name="menu_test">Test ANT Support</string>
 	<string name="no">No</string>
-	<string name="no_service">No service</string>
 	<string name="no_app_for_action" tools:ignore="MissingTranslation">No app is available for this action.</string>
 	<string name="not_available">N/A</string>
 	<string name="not_found">Not found</string>
@@ -39,7 +31,6 @@
 	<string name="verified_built_in" tools:ignore="MissingTranslation">Built-in ANT firmware verified</string>
 	<string name="verified_external_usb" tools:ignore="MissingTranslation">External ANT verified via USB</string>
 	<string name="setup_required_adapter" tools:ignore="MissingTranslation">Setup required — connect a compatible ANT adapter</string>
-	<string name="setup_required_service" tools:ignore="MissingTranslation">Setup required — install or enable ANT service</string>
 	<string name="unsupported" tools:ignore="MissingTranslation">Unsupported — no ANT hardware route detected</string>
 	<string name="update_ars" tools:ignore="MissingTranslation">Update ARS</string>
 	<string name="update_ant_radio_service" tools:ignore="MissingTranslation">Update ANT Radio Service</string>

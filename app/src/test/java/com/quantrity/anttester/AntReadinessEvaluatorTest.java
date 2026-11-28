@@ -53,7 +53,7 @@ public class AntReadinessEvaluatorTest {
                 Collections.<AntAdapterSnapshot>emptyList());
         AntSupportSnapshot discovered = beforeDiscovery.withService(AntSupportSnapshot.ServiceState.AVAILABLE,
                 Arrays.asList(new AntAdapterSnapshot(AntAdapterSnapshot.Kind.UNKNOWN, null, "a"),
-                        new AntAdapterSnapshot(AntAdapterSnapshot.Kind.EXTERNAL, "AJK2.05RAF", "b")), null);
+                        new AntAdapterSnapshot(AntAdapterSnapshot.Kind.EXTERNAL, "AJK2.05RAF", "b")));
         assertTrue(beforeDiscovery.hasAntPermissionWarning());
         assertTrue(discovered.hasAntPermissionWarning());
         assertEquals(AntReadiness.READY_EXTERNAL_USB, AntReadinessEvaluator.evaluate(discovered).readiness);
@@ -137,8 +137,7 @@ public class AntReadinessEvaluatorTest {
                 radio, missing(), installed(), installed(),
                 new PermissionState(PermissionState.Kind.GRANTED, PERMISSION),
                 AntSupportSnapshot.ServiceState.SERVICE_TOO_OLD,
-                Collections.<AntAdapterSnapshot>emptyList(), devices, scanStatus,
-                Collections.<String>emptyList());
+                Collections.<AntAdapterSnapshot>emptyList(), devices, scanStatus);
     }
 
     @Test public void usbDetectionAndAFirmwareReplyAreDifferentStates() {
@@ -189,8 +188,7 @@ public class AntReadinessEvaluatorTest {
         assertEquals(AntReadiness.UNKNOWN_ERROR, AntReadinessEvaluator.evaluate(snapshot).readiness);
 
         AntSupportSnapshot discovered = snapshot.withService(AntSupportSnapshot.ServiceState.AVAILABLE,
-                Collections.singletonList(new AntAdapterSnapshot(AntAdapterSnapshot.Kind.EXTERNAL, "1", "stick")),
-                null);
+                Collections.singletonList(new AntAdapterSnapshot(AntAdapterSnapshot.Kind.EXTERNAL, "1", "stick")));
         assertEquals(AntReadiness.READY_EXTERNAL_USB, AntReadinessEvaluator.evaluate(discovered).readiness);
     }
 
@@ -198,7 +196,7 @@ public class AntReadinessEvaluatorTest {
         AntSupportSnapshot snapshot = usbProbeResult(UsbInspector.HostSupport.SUPPORTED,
                 UsbInspector.ScanStatus.ACCESS_DENIED);
         AntSupportSnapshot emptyInventory = snapshot.withService(AntSupportSnapshot.ServiceState.NO_ADAPTER,
-                Collections.<AntAdapterSnapshot>emptyList(), null);
+                Collections.<AntAdapterSnapshot>emptyList());
         assertEquals(AntReadiness.UNKNOWN_ERROR, AntReadinessEvaluator.evaluate(emptyInventory).readiness);
 
         AntSupportSnapshot verified = emptyInventory.withFirmware(emptyInventory.firmware.withUsb(
@@ -206,8 +204,7 @@ public class AntReadinessEvaluatorTest {
         assertEquals(UsbInspector.ScanStatus.ACCESS_DENIED, verified.usbScanStatus);
         assertEquals(AntReadiness.VERIFIED_EXTERNAL_USB, AntReadinessEvaluator.evaluate(verified).readiness);
         AntSupportSnapshot builtIn = emptyInventory.withService(AntSupportSnapshot.ServiceState.AVAILABLE,
-                Collections.singletonList(new AntAdapterSnapshot(AntAdapterSnapshot.Kind.BUILT_IN, "1", "radio")),
-                null);
+                Collections.singletonList(new AntAdapterSnapshot(AntAdapterSnapshot.Kind.BUILT_IN, "1", "radio")));
         assertEquals(AntReadiness.READY_BUILT_IN, AntReadinessEvaluator.evaluate(builtIn).readiness);
     }
 
@@ -217,7 +214,7 @@ public class AntReadinessEvaluatorTest {
                 installed(), installed(), installed(), installed(),
                 new PermissionState(PermissionState.Kind.GRANTED, PERMISSION),
                 AntSupportSnapshot.ServiceState.NOT_QUERIED, Collections.<AntAdapterSnapshot>emptyList(),
-                Collections.<UsbDeviceSnapshot>emptyList(), scanStatus, Collections.<String>emptyList());
+                Collections.<UsbDeviceSnapshot>emptyList(), scanStatus);
     }
 
     private static PackageState installed() {
@@ -235,7 +232,6 @@ public class AntReadinessEvaluatorTest {
         return new AntSupportSnapshot(AntSupportSnapshot.ProbeStatus.COMPLETE, builtIn,
                 usbHost ? UsbInspector.HostSupport.SUPPORTED : UsbInspector.HostSupport.UNSUPPORTED, true,
                 radio, usb, installed(), installed(), new PermissionState(permission, PERMISSION), service,
-                adapters, Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.COMPLETE,
-                Collections.<String>emptyList());
+                adapters, Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.COMPLETE);
     }
 }

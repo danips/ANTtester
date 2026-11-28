@@ -219,11 +219,11 @@ public class MainActivity extends Activity {
     private void collectLocalFacts(final long generation, final boolean requestUsbAccess) {
         boolean builtin = false;
         boolean addon = false;
-        ArrayList<String> issues = new ArrayList<String>();
+        boolean probeFailed = false;
         try { builtin = AntSupportChecker.hasAntFeature(getApplicationContext()); }
-        catch (RuntimeException e) { issues.add("Built-in ANT probe failed"); }
+        catch (RuntimeException e) { probeFailed = true; }
         try { addon = AntSupportChecker.hasAntAddOn(getApplicationContext()); }
-        catch (RuntimeException e) { issues.add("ANT add-on probe failed"); }
+        catch (RuntimeException e) { probeFailed = true; }
         UsbInspector.HostSupport usbHost = usbInspector.inspectHostSupport();
         PackageState radio = packageInspector.inspect(AntPackages.RADIO_SERVICE);
         PackageState usb = packageInspector.inspect(AntPackages.USB_SERVICE);
@@ -233,9 +233,9 @@ public class MainActivity extends Activity {
         final UsbInspector.Scan<UsbDevice> usbScan = usbInspector.inspectDevices(usbHost);
         AntSupportSnapshot.ServiceState serviceState = serviceStateForPackage(radio);
         final AntSupportSnapshot snapshot = new AntSupportSnapshot(
-                issues.isEmpty() ? AntSupportSnapshot.ProbeStatus.COMPLETE : AntSupportSnapshot.ProbeStatus.UNKNOWN_ERROR,
+                probeFailed ? AntSupportSnapshot.ProbeStatus.UNKNOWN_ERROR : AntSupportSnapshot.ProbeStatus.COMPLETE,
                 builtin, usbHost, addon, radio, usb, plugins, hal, permission, serviceState,
-                Collections.<AntAdapterSnapshot>emptyList(), usbScan.devices, usbScan.status, issues);
+                Collections.<AntAdapterSnapshot>emptyList(), usbScan.devices, usbScan.status);
         mainHandler.post(new Runnable() {
             @Override public void run() { onLocalFacts(generation, snapshot, usbScan, requestUsbAccess); }
         });
@@ -266,7 +266,7 @@ public class MainActivity extends Activity {
         if (!refresh.isCurrent(generation)) return;
         boolean canQuery = snapshot.canQueryRadioService();
         activeSnapshot = canQuery ? snapshot.withService(AntSupportSnapshot.ServiceState.QUERYING,
-                snapshot.adapters, null) : snapshot;
+                snapshot.adapters) : snapshot;
         startBuiltInFirmwareProbe(generation);
         if (Build.VERSION.SDK_INT >= 12 && usbScan.manager != null) {
             startUsbFirmwareProbe(generation, usbScan, requestUsbAccess);
@@ -377,7 +377,7 @@ public class MainActivity extends Activity {
         if (result.failure != null) {
             Log.w(TAG, result.issue + ", generation=" + generation, result.failure);
         }
-        activeSnapshot = activeSnapshot.withService(result.state, result.adapters, result.issue);
+        activeSnapshot = activeSnapshot.withService(result.state, result.adapters);
         render(activeSnapshot);
         refresh.finish(generation, activeSnapshot);
     }

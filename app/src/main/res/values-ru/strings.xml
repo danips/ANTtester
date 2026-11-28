@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-	<string name="about_dialog_rate">Оценка</string>
-	<string name="about_dialog_text">Вы можете оказать поддержку переводом на свой язык или поставив хорошую оценку.</string>
-	<string name="about_dialog_translate">Помощь в переводе</string>
-	<string name="about_dialog_translators"><b>Перевод:</b> Руслан Купчинский; Егор Киреев</string>
-	<string name="ant_capable">Ant поддержка</string>
+	<!-- Перевод: Руслан Купчинский; Егор Киреев -->
 	<string name="ant_hal_service">ANT HAL служба:</string>
 	<string name="ant_plugins">ANT+ плагин:</string>
 	<string name="ant_radio_service">ANT радиомодуль:</string>
@@ -14,11 +10,8 @@
 	<string name="app_name">ANT тест</string>
 	<string name="built_in_ant_detected">Встроенный ANT:</string>
 	<string name="built_in_firmware">Встроенная прошивка:</string>
-	<string name="error_title">Ошибка</string>
-	<string name="menu_about">Информация</string>
 	<string name="menu_test">ANT тест</string>
 	<string name="no">Нет</string>
-	<string name="no_service">Нет сигнала</string>
 	<string name="not_available">н/д</string>
 	<string name="not_found">Не обнаружено</string>
 	<string name="requires_ars">Требуется ANT радиомодуль</string>

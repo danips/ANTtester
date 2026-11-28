@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-	<string name="about_dialog_rate">评价</string>
-	<string name="about_dialog_text">您可以通过以您的语言评价此应用或在 Google Play 上评分以表示支持。</string>
-	<string name="about_dialog_translate">帮助翻译此应用程序</string>
-	<string name="about_dialog_translators"><b>翻译:</b> Elepover</string>
-	<string name="ant_capable">ANT 兼容</string>
+	<!-- 翻译: Elepover -->
 	<string name="ant_hal_service">ANT HAL 服务:</string>
 	<string name="ant_plugins">ANT+ 插件:</string>
 	<string name="ant_radio_service">ANT Radio 服务:</string>
@@ -14,11 +10,8 @@
 	<string name="app_name">ANT Tester</string>
 	<string name="built_in_ant_detected">检测到的内置 ANT 组件:</string>
 	<string name="built_in_firmware">内建固件:</string>
-	<string name="error_title">错误</string>
-	<string name="menu_about">关于</string>
 	<string name="menu_test">测试 ANT 支持</string>
 	<string name="no">否</string>
-	<string name="no_service">没有服务</string>
 	<string name="not_available">未知</string>
 	<string name="not_found">未找到</string>
 	<string name="requires_ars">要求 ARS</string>

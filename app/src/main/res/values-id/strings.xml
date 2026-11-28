@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="about_dialog_rate">Nilai</string>
-    <string name="about_dialog_text">Anda dapat menunjukkan dukungan anda dengan menilai aplikasi kami di Google Play atau bantu menerjemahkannya dalam bahasa anda.</string>
-    <string name="about_dialog_translate">Bantu Terjemahan</string>
-    <string name="about_dialog_translators"><b>Penerjemah:</b> Mienz Louveinski</string>
-    <string name="ant_capable">Kemampuan ANT</string>
+    <!-- Penerjemah: Mienz Louveinski -->
     <string name="ant_hal_service">Layanan ANT HAL:</string>
     <string name="ant_plugins">Colok-Masuk ANT+:</string>
     <string name="ant_radio_service">Layanan ANT Radio:</string>
@@ -14,11 +10,8 @@
     <string name="app_name">Penguji ANT</string>
     <string name="built_in_ant_detected">ANT bawaan terdeteksi:</string>
     <string name="built_in_firmware">Firmware bawaan:</string>
-    <string name="error_title">Kesalahan</string>
-    <string name="menu_about">Tentang</string>
     <string name="menu_test">Uji Dukungan ANT</string>
     <string name="no">Tidak</string>
-    <string name="no_service">Tidak ada layanan</string>
     <string name="not_available">Kosong</string>
     <string name="not_found">Tidak ditemukan</string>
     <string name="requires_ars">Memerlukan ARS</string>

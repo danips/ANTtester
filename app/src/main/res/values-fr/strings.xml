@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-	<string name="about_dialog_rate">Noter</string>
-	<string name="about_dialog_text">Vous devez voir votre support pour noter l\'application sur Google Play ou aider a la traduction dans votre langue.</string>
-	<string name="about_dialog_translate">Aide a la traduction</string>
-	<string name="about_dialog_translators"><b>Traducteur:</b> Kévin Rodrigues</string>
-	<string name="ant_capable">Capacité ANT</string>
+	<!-- Traducteur: Kévin Rodrigues -->
 	<string name="ant_hal_service">Service ANT HAL:</string>
 	<string name="ant_plugins">Plug-in ANT+:</string>
 	<string name="ant_radio_service">Service Radio ANT:</string>
@@ -14,11 +10,8 @@
 	<string name="app_name">Tester ANT</string>
 	<string name="built_in_ant_detected">ANT intégré détecté:</string>
 	<string name="built_in_firmware">Firmware intégré:</string>
-	<string name="error_title">Erreur</string>
-	<string name="menu_about">A propos</string>
 	<string name="menu_test">Test du support ANT</string>
 	<string name="no">Non</string>
-	<string name="no_service">Aucun service</string>
 	<string name="not_available">Non disponible</string>
 	<string name="not_found">Non trouvé</string>
 	<string name="requires_ars">ARS Requis</string>

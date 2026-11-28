@@ -9,6 +9,4 @@ final class PermissionState {
         this.kind = kind;
         this.permission = permission;
     }
-
-    boolean isGranted() { return kind == Kind.GRANTED; }
 }

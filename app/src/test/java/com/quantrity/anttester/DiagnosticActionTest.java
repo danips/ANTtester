@@ -43,7 +43,7 @@ public class DiagnosticActionTest {
                 AntSupportSnapshot.ServiceState.AVAILABLE, PermissionState.Kind.GRANTED);
         AntReadinessResult ready = AntReadinessEvaluator.evaluate(installed.withService(
                 AntSupportSnapshot.ServiceState.AVAILABLE, Collections.singletonList(
-                        new AntAdapterSnapshot(AntAdapterSnapshot.Kind.BUILT_IN, "1", "built-in")), null));
+                        new AntAdapterSnapshot(AntAdapterSnapshot.Kind.BUILT_IN, "1", "built-in"))));
         assertEquals(R.string.ready_built_in, ready.message);
         assertNull(ready.action);
 
@@ -153,8 +153,7 @@ public class DiagnosticActionTest {
                 new PermissionState(PermissionState.Kind.UNKNOWN, PermissionInspector.ANT_HARDWARE_PERMISSION),
                 AntSupportSnapshot.ServiceState.AVAILABLE, Collections.singletonList(
                         new AntAdapterSnapshot(AntAdapterSnapshot.Kind.EXTERNAL, "1", "stick")),
-                Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.COMPLETE,
-                Collections.<String>emptyList());
+                Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.COMPLETE);
         AntReadinessResult result = AntReadinessEvaluator.evaluate(snapshot);
         assertEquals(message, result.message);
         assertEquals(action, result.action.kind);
@@ -175,7 +174,7 @@ public class DiagnosticActionTest {
                 UsbInspector.HostSupport.UNSUPPORTED, false, packageState(RADIO, kind), null, null, null,
                 new PermissionState(permission, PermissionInspector.ANT_HARDWARE_PERMISSION), service,
                 Collections.<AntAdapterSnapshot>emptyList(), Collections.<UsbDeviceSnapshot>emptyList(),
-                UsbInspector.ScanStatus.COMPLETE, Collections.<String>emptyList());
+                UsbInspector.ScanStatus.COMPLETE);
     }
 
     private static PackageState packageState(String packageName, PackageState.Kind kind) {

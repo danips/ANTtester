@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-	<string name="about_dialog_rate">قيم</string>
-	<string name="about_dialog_text">يمكنك إظهار دعمك من خلال تقييم التطبيق في Google Play أو المساعدة في ترجمته إلى لغتك الخاصة.</string>
-	<string name="about_dialog_translate">ساعد في الترجمة</string>
-	<string name="about_dialog_translators"><b>ترجمة:</b> محمد عارف</string>
-	<string name="ant_capable">قابلية ANT</string>
+	<!-- ترجمة: محمد عارف -->
 	<string name="ant_hal_service">خدمة ANT HAL</string>
 	<string name="ant_plugins">إضافات ANT+</string>
 	<string name="ant_radio_service">خدمة راديو ANT</string>
@@ -14,11 +10,8 @@
 	<string name="app_name">مختبر ANT</string>
 	<string name="built_in_ant_detected">مكتشف ANT مدمج</string>
 	<string name="built_in_firmware">مدمج مع البرامج الثابته</string>
-	<string name="error_title">خطأ</string>
-	<string name="menu_about">حول</string>
 	<string name="menu_test">اختبار دعم ANT</string>
 	<string name="no">لا</string>
-	<string name="no_service">لا توجد خدمه</string>
 	<string name="not_available">غير موجود</string>
 	<string name="not_found">لم نجده</string>
 	<string name="requires_ars">يتطلب ARS</string>

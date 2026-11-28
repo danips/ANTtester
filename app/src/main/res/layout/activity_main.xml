@@ -213,7 +213,6 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-                    android:id="@+id/addon_adapter_support_label_tv"
                     style="@style/TextAppearance.AntTester.RowLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

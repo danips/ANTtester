@@ -23,17 +23,16 @@ final class AntSupportSnapshot {
     final ServiceState serviceState;
     final List<AntAdapterSnapshot> adapters;
     final List<UsbDeviceSnapshot> usbDevices;
-    final List<String> issues;
     final AntFirmwareFacts firmware;
 
     AntSupportSnapshot(ProbeStatus probeStatus, boolean builtInFeatureDeclared, UsbInspector.HostSupport usbHostSupport,
                        boolean antAddOnSupported, PackageState radioService, PackageState usbService,
                        PackageState pluginsService, PackageState halService, PermissionState antPermission,
                        ServiceState serviceState, List<AntAdapterSnapshot> adapters,
-                       List<UsbDeviceSnapshot> usbDevices, UsbInspector.ScanStatus usbScanStatus, List<String> issues) {
+                       List<UsbDeviceSnapshot> usbDevices, UsbInspector.ScanStatus usbScanStatus) {
         this(probeStatus, builtInFeatureDeclared, usbHostSupport, antAddOnSupported, radioService,
                 usbService, pluginsService, halService, antPermission, serviceState, adapters,
-                usbDevices, usbScanStatus, issues, AntFirmwareFacts.empty());
+                usbDevices, usbScanStatus, AntFirmwareFacts.empty());
     }
 
     private AntSupportSnapshot(ProbeStatus probeStatus, boolean builtInFeatureDeclared,
@@ -42,7 +41,7 @@ final class AntSupportSnapshot {
                                PackageState pluginsService, PackageState halService, PermissionState antPermission,
                                ServiceState serviceState, List<AntAdapterSnapshot> adapters,
                                List<UsbDeviceSnapshot> usbDevices, UsbInspector.ScanStatus usbScanStatus,
-                               List<String> issues, AntFirmwareFacts firmware) {
+                               AntFirmwareFacts firmware) {
         this.probeStatus = probeStatus;
         this.builtInFeatureDeclared = builtInFeatureDeclared;
         this.usbHostSupport = usbHostSupport;
@@ -56,7 +55,6 @@ final class AntSupportSnapshot {
         this.serviceState = serviceState;
         this.adapters = immutable(adapters);
         this.usbDevices = immutable(usbDevices);
-        this.issues = immutable(issues);
         this.firmware = firmware;
     }
 
@@ -65,22 +63,19 @@ final class AntSupportSnapshot {
                 false, null, null, null, null,
                 new PermissionState(PermissionState.Kind.NOT_DECLARED, "com.dsi.ant.permission.ANT"),
                 ServiceState.NOT_QUERIED, Collections.<AntAdapterSnapshot>emptyList(),
-                Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.UNAVAILABLE,
-                Collections.<String>emptyList());
+                Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.UNAVAILABLE);
     }
 
-    AntSupportSnapshot withService(ServiceState state, List<AntAdapterSnapshot> adapterResults, String issue) {
-        ArrayList<String> nextIssues = new ArrayList<String>(issues);
-        if (issue != null) nextIssues.add(issue);
+    AntSupportSnapshot withService(ServiceState state, List<AntAdapterSnapshot> adapterResults) {
         return new AntSupportSnapshot(probeStatus, builtInFeatureDeclared, usbHostSupport, antAddOnSupported,
                 radioService, usbService, pluginsService, halService, antPermission, state, adapterResults,
-                usbDevices, usbScanStatus, nextIssues, firmware);
+                usbDevices, usbScanStatus, firmware);
     }
 
     AntSupportSnapshot withFirmware(AntFirmwareFacts readings) {
         return new AntSupportSnapshot(probeStatus, builtInFeatureDeclared, usbHostSupport, antAddOnSupported,
                 radioService, usbService, pluginsService, halService, antPermission, serviceState, adapters,
-                usbDevices, usbScanStatus, issues, readings);
+                usbDevices, usbScanStatus, readings);
     }
 
     boolean canQueryRadioService() {

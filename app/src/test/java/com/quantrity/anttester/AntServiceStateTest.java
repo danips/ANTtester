@@ -39,8 +39,7 @@ public class AntServiceStateTest {
                 true, UsbInspector.HostSupport.UNSUPPORTED, false, installed, installed, installed, installed,
                 new PermissionState(PermissionState.Kind.GRANTED, PermissionInspector.ANT_HARDWARE_PERMISSION),
                 serviceState, Collections.<AntAdapterSnapshot>emptyList(),
-                Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.COMPLETE,
-                Collections.<String>emptyList());
+                Collections.<UsbDeviceSnapshot>emptyList(), UsbInspector.ScanStatus.COMPLETE);
         return AntReadinessEvaluator.evaluate(snapshot);
     }
 }

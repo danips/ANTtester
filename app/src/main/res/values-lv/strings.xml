@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-	<string name="about_dialog_rate">Likme</string>
-	<string name="about_dialog_text">Varat rādīt savu atbalstu, novērtējot lietotni pakalpojumā Google Play vai palīdzot to tulkot savā valodā.</string>
-	<string name="about_dialog_translate">Palīdziet tulkot</string>
-	<string name="about_dialog_translators"><b>Translator:</b> Andrejs Boroduļins</string>
-	<string name="ant_capable">ANT spējīgs</string>
+	<!-- Translator: Andrejs Boroduļins -->
 	<string name="ant_hal_service">ANT HAL pakalpojums:</string>
 	<string name="ant_plugins">ANT+ spraudņi:</string>
 	<string name="ant_radio_service">ANT Radio pakalpojums:</string>
@@ -14,11 +10,8 @@
 	<string name="app_name">ANT Tester</string>
 	<string name="built_in_ant_detected">Atrastais Built-in ANT:</string>
 	<string name="built_in_firmware">Iebūvēta programmaparatūra:</string>
-	<string name="error_title">Kļūda</string>
-	<string name="menu_about">Par mums</string>
 	<string name="menu_test">ANT atbalsta Tests</string>
 	<string name="no">Nav</string>
-	<string name="no_service">Nav apkalpojams</string>
 	<string name="not_available">Nav pieejams</string>
 	<string name="not_found">Nav atrasts</string>
 	<string name="requires_ars">ARS prasības</string>
