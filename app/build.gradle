@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id 'com.android.application'
 }
@@ -19,8 +21,8 @@ android {
         applicationId "com.quantrity.anttester"
         minSdk = 7
         targetSdk = 37
-        versionCode 202
-        versionName "2.02"
+        versionCode 203
+        versionName "2.03"
         //testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -39,7 +41,7 @@ def verifyAntLibChecksum = tasks.register('verifyAntLibChecksum') {
     inputs.files(antLibFile, antLibChecksums)
     doLast {
         def expected = antLibChecksums.text.trim().split(/\s+/)[0]
-        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        def digest = MessageDigest.getInstance('SHA-256')
         antLibFile.withInputStream { input ->
             byte[] buffer = new byte[8192]
             int count

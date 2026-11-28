@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.03
+
+- Reports USB inspection failures separately from unsupported hardware and keeps independently verified ANT routes visible.
+- Improves radio-service retries and discards results from an earlier refresh after the app pauses or starts a new check.
+- Offers the appropriate installation, update, settings, permission, or retry action for each diagnosis, with translations across the supported locales.
+- Keeps diagnostic controls reachable with large text and around display cutouts on Android 15 and later.
+
 ## 2.02
 
 Changes since v1.27.
