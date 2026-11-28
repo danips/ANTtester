@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">Soporte USB On-The-Go:</string>
 	<string name="use_ant_hardware_permission">✘ Permisos > Permisos adicionales > usar hardware ANT</string>
 	<string name="yes">Sí</string>
+	<string name="usb_host_support_unknown">No se pudo comprobar la compatibilidad con el modo anfitrión USB</string>
+	<string name="usb_scan_access_denied">Se denegó el acceso a la lista de dispositivos USB conectados</string>
+	<string name="usb_scan_failed">No se pudieron enumerar los dispositivos USB conectados</string>
 </resources>

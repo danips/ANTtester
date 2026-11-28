@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">Dukungan USB On-The-Go:</string>
 	<string name="use_ant_hardware_permission">✘ Izin > Izin tambahan > gunakan perangkat keras ANT</string>
 	<string name="yes">Ya</string>
+	<string name="usb_host_support_unknown">Tidak dapat memeriksa dukungan mode host USB</string>
+	<string name="usb_scan_access_denied">Akses ke daftar perangkat USB yang terhubung ditolak</string>
+	<string name="usb_scan_failed">Tidak dapat menampilkan daftar perangkat USB yang terhubung</string>
 </resources>

@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">Υποστήριξη USB για το δρόμο:</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">Ναι</string>
+	<string name="usb_host_support_unknown">Δεν ήταν δυνατός ο έλεγχος υποστήριξης λειτουργίας κεντρικού υπολογιστή USB</string>
+	<string name="usb_scan_access_denied">Δεν επιτράπηκε η πρόσβαση στη λίστα των συνδεδεμένων συσκευών USB</string>
+	<string name="usb_scan_failed">Δεν ήταν δυνατή η εμφάνιση της λίστας συνδεδεμένων συσκευών USB</string>
 </resources>

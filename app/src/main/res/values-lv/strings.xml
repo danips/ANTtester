@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">USB On-The-Go atbalsts:</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">JĀ</string>
+	<string name="usb_host_support_unknown">Neizdevās pārbaudīt USB resursdatora režīma atbalstu</string>
+	<string name="usb_scan_access_denied">Piekļuve pievienoto USB ierīču sarakstam tika liegta</string>
+	<string name="usb_scan_failed">Neizdevās uzskaitīt pievienotās USB ierīces</string>
 </resources>

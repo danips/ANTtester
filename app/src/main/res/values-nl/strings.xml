@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">USB Ondersteuning onderweg:</string>
 	<string name="use_ant_hardware_permission">✘ Toestemmingen > Aanvullende rechten > ANT-hardware gebruiken</string>
 	<string name="yes">Ja</string>
+	<string name="usb_host_support_unknown">Kan ondersteuning voor USB-hostmodus niet controleren</string>
+	<string name="usb_scan_access_denied">Toegang tot de lijst met aangesloten USB-apparaten is geweigerd</string>
+	<string name="usb_scan_failed">Kan de aangesloten USB-apparaten niet weergeven</string>
 </resources>

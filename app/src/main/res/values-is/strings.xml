@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">Stuðningur við USB á ferðinni</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">Já</string>
+	<string name="usb_host_support_unknown">Ekki tókst að kanna stuðning við USB-hýsilstillingu</string>
+	<string name="usb_scan_access_denied">Aðgangi að lista yfir tengd USB-tæki var hafnað</string>
+	<string name="usb_scan_failed">Ekki tókst að birta lista yfir tengd USB-tæki</string>
 </resources>

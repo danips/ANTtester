@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">Поддержка USB On-The-Go:</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">Да</string>
+	<string name="usb_host_support_unknown">Не удалось проверить поддержку режима USB-хоста</string>
+	<string name="usb_scan_access_denied">Доступ к списку подключённых USB-устройств запрещён</string>
+	<string name="usb_scan_failed">Не удалось получить список подключённых USB-устройств</string>
 </resources>

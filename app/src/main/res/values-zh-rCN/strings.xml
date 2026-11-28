@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">支持 USB On-The-Go:</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">是</string>
+	<string name="usb_host_support_unknown">无法检查是否支持 USB 主机模式</string>
+	<string name="usb_scan_access_denied">对已连接 USB 设备列表的访问被拒绝</string>
+	<string name="usb_scan_failed">无法列出已连接的 USB 设备</string>
 </resources>

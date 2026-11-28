@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">\"USB Az Útra\" támogatás:</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">Igen</string>
+	<string name="usb_host_support_unknown">Nem sikerült ellenőrizni az USB-gazdagép mód támogatását</string>
+	<string name="usb_scan_access_denied">A csatlakoztatott USB-eszközök listájához való hozzáférés megtagadva</string>
+	<string name="usb_scan_failed">Nem sikerült listázni a csatlakoztatott USB-eszközöket</string>
 </resources>

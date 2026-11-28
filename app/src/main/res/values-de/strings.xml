@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">USB-OTG Support:</string>
 	<string name="use_ant_hardware_permission">✘ Berechtigungen > Zusätzliche Berechtigungen > ANT-Hardware verwenden</string>
 	<string name="yes">Ja</string>
+	<string name="usb_host_support_unknown">USB-Host-Unterstützung konnte nicht geprüft werden</string>
+	<string name="usb_scan_access_denied">Der Zugriff auf die Liste der angeschlossenen USB-Geräte wurde verweigert</string>
+	<string name="usb_scan_failed">Angeschlossene USB-Geräte konnten nicht aufgelistet werden</string>
 </resources>

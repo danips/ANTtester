@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">پشتیبانی از حافظه خارجی:</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">بله</string>
+	<string name="usb_host_support_unknown">بررسی پشتیبانی از حالت میزبان USB ممکن نبود</string>
+	<string name="usb_scan_access_denied">دسترسی به فهرست دستگاه‌های USB متصل رد شد</string>
+	<string name="usb_scan_failed">دریافت فهرست دستگاه‌های USB متصل ممکن نبود</string>
 </resources>

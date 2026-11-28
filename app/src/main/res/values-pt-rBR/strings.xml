@@ -19,4 +19,7 @@
 	<string name="usb_on_the_go_support">Suporte OTG:</string>
 	<string name="use_ant_hardware_permission">✘ Permisos > Permisos adicionais > usar hardware ANT</string>
 	<string name="yes">Sim</string>
+	<string name="usb_host_support_unknown">Não foi possível verificar a compatibilidade com o modo host USB</string>
+	<string name="usb_scan_access_denied">O acesso à lista de dispositivos USB conectados foi negado</string>
+	<string name="usb_scan_failed">Não foi possível listar os dispositivos USB conectados</string>
 </resources>
