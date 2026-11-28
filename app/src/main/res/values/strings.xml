@@ -1,41 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" xmlns:tools="http://schemas.android.com/tools">
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 	<!-- Translator: Daniel Piñeiro -->
-	<string name="allow_ant_access" tools:ignore="MissingTranslation">Allow ANT access</string>
+	<string name="allow_ant_access">Allow ANT access</string>
 	<string name="ant_hal_service">ANT HAL service:</string>
 	<string name="ant_plugins">ANT+ Plugins:</string>
 	<string name="ant_radio_service">ANT Radio Service:</string>
-	<string name="ant_status" tools:ignore="MissingTranslation">ANT status</string>
+	<string name="ant_status">ANT status</string>
 	<string name="ant_support_version_info">ANT support version info</string>
 	<string name="ant_usb_service">ANT USB Service:</string>
 	<string name="ant_usb_service_installed">ANT USB Service installed:</string>
 	<string name="app_name">ANT Tester</string>
 	<string name="built_in_ant_detected">Built-in ANT detected:</string>
 	<string name="built_in_firmware">Built-in firmware:</string>
-	<string name="checking" tools:ignore="MissingTranslation">Checking…</string>
-	<string name="detected_via_usb" tools:ignore="MissingTranslation">Detected via USB</string>
-	<string name="disabled" tools:ignore="MissingTranslation">Disabled</string>
-	<string name="enable_ars" tools:ignore="MissingTranslation">Enable ARS</string>
-	<string name="external_ant_adapters" tools:ignore="MissingTranslation">External ANT adapters:</string>
-	<string name="firmware_unknown" tools:ignore="MissingTranslation">Unknown</string>
-	<string name="firmware_unreadable" tools:ignore="MissingTranslation">Couldn’t read firmware</string>
+	<string name="checking">Checking…</string>
+	<string name="detected_via_usb">Detected via USB</string>
+	<string name="disabled">Disabled</string>
+	<string name="enable_ars">Enable ARS</string>
+	<string name="external_ant_adapters">External ANT adapters:</string>
+	<string name="firmware_unknown">Unknown</string>
+	<string name="firmware_unreadable">Couldn’t read firmware</string>
 	<string name="menu_test">Test ANT Support</string>
 	<string name="no">No</string>
-	<string name="no_app_for_action" tools:ignore="MissingTranslation">No app is available for this action.</string>
+	<string name="no_app_for_action">No app is available for this action.</string>
 	<string name="not_available">N/A</string>
 	<string name="not_found">Not found</string>
-	<string name="open_ant_radio_service_settings" tools:ignore="MissingTranslation">Open ANT Radio Service settings</string>
+	<string name="open_ant_radio_service_settings">Open ANT Radio Service settings</string>
 	<string name="requires_ars">Requires ARS</string>
-	<string name="ready_built_in" tools:ignore="MissingTranslation">Ready — built-in ANT adapter</string>
-	<string name="ready_external_usb" tools:ignore="MissingTranslation">Ready — external ANT adapter</string>
-	<string name="verified_built_in" tools:ignore="MissingTranslation">Built-in ANT firmware verified</string>
-	<string name="verified_external_usb" tools:ignore="MissingTranslation">External ANT verified via USB</string>
-	<string name="setup_required_adapter" tools:ignore="MissingTranslation">Setup required — connect a compatible ANT adapter</string>
-	<string name="unsupported" tools:ignore="MissingTranslation">Unsupported — no ANT hardware route detected</string>
-	<string name="update_ars" tools:ignore="MissingTranslation">Update ARS</string>
-	<string name="update_ant_radio_service" tools:ignore="MissingTranslation">Update ANT Radio Service</string>
-	<string name="unknown_ant_adapters" tools:ignore="MissingTranslation">ANT adapters of unknown type:</string>
-	<string name="unknown_error" tools:ignore="MissingTranslation">Could not verify ANT support</string>
+	<string name="ready_built_in">Ready — built-in ANT adapter</string>
+	<string name="ready_external_usb">Ready — external ANT adapter</string>
+	<string name="verified_built_in">Built-in ANT firmware verified</string>
+	<string name="verified_external_usb">External ANT verified via USB</string>
+	<string name="setup_required_adapter">Setup required — connect a compatible ANT adapter</string>
+	<string name="unsupported">Unsupported — no ANT hardware route detected</string>
+	<string name="update_ars">Update ARS</string>
+	<string name="update_ant_radio_service">Update ANT Radio Service</string>
+	<string name="unknown_ant_adapters">ANT adapters of unknown type:</string>
+	<string name="unknown_error">Could not verify ANT support</string>
 	<string name="usb_devices">Attached USB devices</string>
 	<string name="usb_host_support_unknown">Couldn’t check USB host support</string>
 	<string name="usb_on_the_go_support">USB On-The-Go support:</string>
@@ -43,29 +43,30 @@
 	<string name="usb_scan_failed">Couldn’t list attached USB devices</string>
 	<string name="use_ant_hardware_permission">✘ Permission > Additional permission > use ANT hardware</string>
 	<string name="yes">Yes</string>
-	<string name="radio_service_name" tools:ignore="MissingTranslation">ANT Radio Service</string>
-	<string name="usb_service_name" tools:ignore="MissingTranslation">ANT USB Service</string>
-	<string name="plugins_name" tools:ignore="MissingTranslation">ANT+ Plugins</string>
-	<string name="install_package" tools:ignore="MissingTranslation">Install %1$s</string>
-	<string name="update_package" tools:ignore="MissingTranslation">Update %1$s</string>
-	<string name="enable_package" tools:ignore="MissingTranslation">Enable %1$s in settings</string>
-	<string name="open_package_settings" tools:ignore="MissingTranslation">Open settings for %1$s</string>
-	<string name="retry_diagnosis" tools:ignore="MissingTranslation">Retry ANT check</string>
-	<string name="retry_package_check" tools:ignore="MissingTranslation">Check %1$s again</string>
-	<string name="install_ant_radio_service" tools:ignore="MissingTranslation">Install ANT Radio Service to check ANT support</string>
-	<string name="enable_ant_radio_service" tools:ignore="MissingTranslation">ANT Radio Service is disabled</string>
-	<string name="install_ant_usb_service" tools:ignore="MissingTranslation">This adapter needs ANT USB Service</string>
-	<string name="enable_ant_usb_service" tools:ignore="MissingTranslation">ANT USB Service is disabled</string>
-	<string name="radio_package_unknown" tools:ignore="MissingTranslation">Couldn’t check whether ANT Radio Service is available</string>
-	<string name="usb_package_unknown" tools:ignore="MissingTranslation">Couldn’t check whether ANT USB Service is available</string>
-	<string name="package_check_unknown" tools:ignore="MissingTranslation">Couldn’t check</string>
-	<string name="package_update_required" tools:ignore="MissingTranslation">%1$s · Update needed</string>
-	<string name="radio_service_query_failed" tools:ignore="MissingTranslation">Couldn’t query ANT Radio Service</string>
-	<string name="radio_service_timeout" tools:ignore="MissingTranslation">ANT Radio Service didn’t respond in time</string>
-	<string name="radio_service_permission_required" tools:ignore="MissingTranslation">ANT Radio Service needs ANT hardware permission</string>
-	<string name="review_ant_radio_service_permission" tools:ignore="MissingTranslation">Review ANT Radio Service permission</string>
-	<string name="radio_service_access_denied" tools:ignore="MissingTranslation">Access to ANT Radio Service was denied</string>
-	<string name="ant_tester_permission_required" tools:ignore="MissingTranslation">ANT Tester needs ANT hardware permission</string>
-	<string name="allow_ant_tester_access" tools:ignore="MissingTranslation">Allow ANT hardware access for ANT Tester</string>
-	<string name="package_listing_unavailable" tools:ignore="MissingTranslation">Couldn’t open a listing for %1$s. Search for package %2$s.</string>
+	<!-- Product names used in listings and package actions. -->
+	<string name="radio_service_name" translatable="false">ANT Radio Service</string>
+	<string name="usb_service_name" translatable="false">ANT USB Service</string>
+	<string name="plugins_name" translatable="false">ANT+ Plugins</string>
+	<string name="install_package">Install %1$s</string>
+	<string name="update_package">Update %1$s</string>
+	<string name="enable_package">Enable %1$s in settings</string>
+	<string name="open_package_settings">Open settings for %1$s</string>
+	<string name="retry_diagnosis">Retry ANT check</string>
+	<string name="retry_package_check">Check %1$s again</string>
+	<string name="install_ant_radio_service">Install ANT Radio Service to check ANT support</string>
+	<string name="enable_ant_radio_service">ANT Radio Service is disabled</string>
+	<string name="install_ant_usb_service">This adapter needs ANT USB Service</string>
+	<string name="enable_ant_usb_service">ANT USB Service is disabled</string>
+	<string name="radio_package_unknown">Couldn’t check whether ANT Radio Service is available</string>
+	<string name="usb_package_unknown">Couldn’t check whether ANT USB Service is available</string>
+	<string name="package_check_unknown">Couldn’t check</string>
+	<string name="package_update_required">%1$s · Update needed</string>
+	<string name="radio_service_query_failed">Couldn’t query ANT Radio Service</string>
+	<string name="radio_service_timeout">ANT Radio Service didn’t respond in time</string>
+	<string name="radio_service_permission_required">ANT Radio Service needs ANT hardware permission</string>
+	<string name="review_ant_radio_service_permission">Review ANT Radio Service permission</string>
+	<string name="radio_service_access_denied">Access to ANT Radio Service was denied</string>
+	<string name="ant_tester_permission_required">ANT Tester needs ANT hardware permission</string>
+	<string name="allow_ant_tester_access">Allow ANT hardware access for ANT Tester</string>
+	<string name="package_listing_unavailable">Couldn’t open a listing for %1$s. Search for package %2$s.</string>
 </resources>
